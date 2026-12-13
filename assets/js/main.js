@@ -1,0 +1,636 @@
+/* =============================================================
+   ZOHATEC — assets/js/main.js
+   Sticky nav, 9-dot mobile menu, service strip (> scroll), hero
+   slider (4 images x 2s, infinite), hero typing + zoom effects,
+   scroll-reveal animation system, FAQ accordion, contact form
+   validation, scroll-to-top, toasts.
+
+   SITE CONFIGURATION — edit the values below to customize your
+   contact details, WhatsApp number and social links.
+   ============================================================= */
+"use strict";
+
+/* ---------------- SITE CONFIG (edit here) ---------------- */
+var SITE_CONFIG = {
+  /* WhatsApp number in international format, digits only (no +, spaces or dashes) */
+  whatsappNumber: "8801719550700",
+  email: "info@zohatec.com",
+  emailSubject: "Website inquiry — Free consultation request",
+  slideInterval: 2000, /* each hero image stays 2 seconds */
+  social: {
+    facebook: "https://www.facebook.com/zohatec",
+    instagram: "https://www.instagram.com/zohatec",
+    linkedin: "https://www.linkedin.com/in/zohatec",
+    youtube: "https://www.youtube.com/@Techbd19"
+  }
+};
+/* ---------------------------------------------------------- */
+
+(function () {
+  var topnav = document.querySelector(".topnav");
+  var dotBtn = document.getElementById("dotBtn");
+  var mPanel = document.getElementById("mPanel");
+  var strip = document.getElementById("svcStrip");
+  var stripNext = document.getElementById("stripNext");
+  var toTop = document.getElementById("toTop");
+  var form = document.getElementById("contactForm");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ================= 1. Sticky nav state + floating scroll-to-top =================
+     ONE shared, requestAnimationFrame-throttled scroll handler. Reacting to
+     every single scroll event (and reading layout inside it) forced a layout
+     recalculation on each frame on mobile — that was the header/menu shake. */
+  var spyPick = null;              /* assigned by the scroll-spy below */
+  var scrollTicking = false;
+  function handleScrollFrame() {
+    scrollTicking = false;
+    if (topnav) topnav.classList.toggle("scrolled", window.scrollY > 30);
+    if (toTop) toTop.classList.toggle("show", window.scrollY > 480);
+    if (spyPick) spyPick();
+  }
+  function requestScrollFrame() {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      window.requestAnimationFrame(handleScrollFrame);
+    }
+  }
+  window.addEventListener("scroll", requestScrollFrame, { passive: true });
+  handleScrollFrame();
+
+  if (toTop) {
+    toTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    });
+  }
+
+  /* ================= 1b. Scroll-spy — active status for the section on screen =================
+     When a section is on the screen, its item in the sticky nav lights up:
+     home -> logo, about -> About (header), services/related -> service buttons,
+     contact -> Contact (header). Sections without their own nav item keep the
+     last mapped highlight so one indicator is always visible. */
+  (function initScrollSpy() {
+    var logo = document.querySelector(".topnav .logo");
+    var aboutBtn = document.querySelector('.tb-btn[href="#about"]');
+    var contactBtn = document.querySelector('.tb-btn[href="#contact"]');
+    var svcBtns = Array.prototype.slice.call(document.querySelectorAll(".svc-strip .svc-btn"));
+    var current = null;
+
+    function setActive(id) {
+      if (id === current) return;
+      current = id;
+      if (logo) logo.classList.toggle("active", id === "home");
+      if (aboutBtn) aboutBtn.classList.toggle("active", id === "about");
+      if (contactBtn) contactBtn.classList.toggle("active", id === "contact");
+      svcBtns.forEach(function (b) { b.classList.toggle("active", id === "services"); });
+    }
+
+    var order = ["home", "about", "services", "work-process", "why-us", "faq", "contact"];
+    var mapped = { "home": "home", "about": "about", "services": "services",
+                   "work-process": "services", "why-us": "services", "faq": "services", "contact": "contact" };
+    var secs = order.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    if (!secs.length) return;
+
+    /* Section top offsets are CACHED and only re-measured when the layout can
+       really change (load, resize, fonts, language switch) — NEVER inside the
+       scroll handler. Reading layout on every scroll event was the cause of
+       the mobile header/menu jitter. */
+    var tops = [];
+    function measure() {
+      tops = secs.map(function (s) { return s.getBoundingClientRect().top + window.scrollY; });
+    }
+    function pick() {
+      if (!tops.length) measure();
+      var probe = window.scrollY + window.innerHeight * 0.42; /* imaginary line 42% down the viewport */
+      var active = 0;
+      for (var i = 0; i < tops.length; i++) {
+        if (probe >= tops[i]) active = i;
+      }
+      var id = secs[active].id;
+      setActive(mapped[id] || id);
+    }
+    spyPick = pick;
+    var mT = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(mT);
+      mT = setTimeout(function () { measure(); pick(); }, 160);
+    });
+    window.addEventListener("load", function () { measure(); pick(); });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { measure(); pick(); });
+    }
+    setTimeout(function () { measure(); pick(); }, 900); /* after early layout shifts */
+    if (window.ZohatecLang) {
+      window.ZohatecLang.onLangChange(function () {
+        setTimeout(function () { measure(); pick(); }, 80);
+      });
+    }
+    measure();
+    pick();
+  })();
+
+  /* ================= 2. 9-dot <-> cross mobile menu (accessible) =================
+     One tap on the 9-dot icon opens the menu and turns the icon into a cross;
+     tapping the cross closes it again. */
+  function setPanel(open) {
+    if (!dotBtn || !mPanel) return;
+    dotBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (window.ZohatecLang) {
+      dotBtn.setAttribute("aria-label", open ? window.ZohatecLang.t("navMenuClose") : window.ZohatecLang.t("navMenuBtn"));
+    }
+    mPanel.classList.toggle("open", open);
+  }
+  if (dotBtn && mPanel) {
+    dotBtn.addEventListener("click", function () {
+      setPanel(dotBtn.getAttribute("aria-expanded") !== "true");
+    });
+    mPanel.addEventListener("click", function (e) {
+      if (e.target.closest("a")) setPanel(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setPanel(false);
+    });
+    document.addEventListener("click", function (e) {
+      if (
+        dotBtn.getAttribute("aria-expanded") === "true" &&
+        !e.target.closest("#mPanel") &&
+        !e.target.closest("#dotBtn") &&
+        !e.target.closest("[data-lang-btn]")
+      ) {
+        setPanel(false);
+      }
+    });
+    if (window.ZohatecLang) {
+      window.ZohatecLang.onLangChange(function () {
+        var open = dotBtn.getAttribute("aria-expanded") === "true";
+        dotBtn.setAttribute("aria-label", window.ZohatecLang.t(open ? "navMenuClose" : "navMenuBtn"));
+      });
+    }
+  }
+
+  /* ================= 3. Service strip '>' — reveal VDO Editing =================
+     Desktop & tablet: VDO Editing starts hidden in the menubar. Clicking '>'
+     brings it on screen and the '>' itself disappears (per spec).
+     Once revealed, VDO Editing STAYS open like the other items: clicking it
+     keeps it visible on the VDO Editing page and for the rest of the session. */
+  var VDO_OPEN_KEY = "zohatecVdoOpen";
+  function openVdoItem(persist) {
+    if (!strip) return;
+    strip.classList.remove("hide-vdo");
+    if (stripNext) { stripNext.style.display = "none"; stripNext.setAttribute("aria-hidden", "true"); }
+    if (persist) { try { sessionStorage.setItem(VDO_OPEN_KEY, "1"); } catch (e) { /* private mode */ } }
+  }
+  function isVdoPage() { return /(^|\/)vdo-editing\.html?$/.test(location.pathname); }
+  if (strip && stripNext) {
+    var vdoAlreadyOpen = false;
+    try { vdoAlreadyOpen = sessionStorage.getItem(VDO_OPEN_KEY) === "1"; } catch (e) { /* private mode */ }
+    /* On the VDO Editing page — or after '>' was used anywhere this session —
+       the item is already open, exactly like the other service items. */
+    if (isVdoPage() || vdoAlreadyOpen) openVdoItem(false);
+    stripNext.addEventListener("click", function () {
+      if (strip.classList.contains("hide-vdo")) {
+        openVdoItem(true);
+        return;
+      }
+      var atEnd = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 8;
+      if (atEnd) {
+        strip.scrollTo({ left: 0, behavior: reduceMotion ? "auto" : "smooth" });
+      } else {
+        strip.scrollBy({ left: strip.clientWidth * 0.9, behavior: reduceMotion ? "auto" : "smooth" });
+      }
+    });
+    /* Clicking the VDO Editing item itself must never hide it again. */
+    document.querySelectorAll(".svc-strip .svc-vdo").forEach(function (a) {
+      a.addEventListener("click", function () {
+        openVdoItem(true);
+      });
+    });
+    /* When the item is open but the strip overflows, make sure the current
+       service (highlighted page) is in view right after load. */
+    var curSvc = strip.querySelector(".svc-current");
+    if (curSvc) {
+      window.addEventListener("load", function () {
+        try {
+          var sRect = strip.getBoundingClientRect();
+          var cRect = curSvc.getBoundingClientRect();
+          if (cRect.left < sRect.left + 4 || cRect.right > sRect.right - 4) {
+            strip.scrollLeft += (cRect.left - sRect.left) - 12;
+          }
+        } catch (e) { /* ignore */ }
+      });
+    }
+  }
+
+  /* ================= 4. Scroll reveal animation system =================
+     Every [data-reveal] element animates in each time it ENTERS the
+     viewport — whether the user scrolls down or back up.
+     Direction alternates: 1st item -> enters from the RIGHT,
+     2nd -> from the LEFT, 3rd -> right again, and so on (per section).
+     Elements reset when they leave the viewport, so the animation
+     replays on every visit in either scroll direction. */
+  function buildReveal() {
+    var items = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
+    if (!items.length) return;
+
+    var groupCounters = new Map();
+    items.forEach(function (el) {
+      var group = el.closest("[data-reveal-group]") || document.body;
+      var idx = groupCounters.get(group) || 0;
+      var dir = el.getAttribute("data-reveal-dir");
+      if (dir !== "left" && dir !== "right") {
+        dir = idx % 2 === 0 ? "right" : "left";
+      }
+      el.classList.add("reveal-" + dir);
+      /* Small stagger for siblings that enter the viewport together */
+      el.style.setProperty("--rd", Math.min(idx * 70, 350) + "ms");
+      groupCounters.set(group, idx + 1);
+    });
+
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      items.forEach(function (el) { el.classList.add("is-visible"); });
+      return;
+    }
+
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+          } else {
+            /* Reset so it re-animates next time it enters (up or down) */
+            entry.target.classList.remove("is-visible");
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -24px 0px" }
+    );
+    items.forEach(function (el) { io.observe(el); });
+  }
+  buildReveal();
+
+  /* ================= 4b. Hero slogan fitting — heroLine1 & heroLine2 each stay on ONE line =================
+     Both lines are white-space:nowrap; JS measures the real rendered width
+     (works for English and Bengali) and shrinks the font just enough so
+     every slogan always shows as exactly two clean lines, never wrapped. */
+  (function initHeroFit() {
+    var copy = document.querySelector(".hero-copy");
+    var line1 = document.querySelector(".hero-line1");
+    var line2 = document.querySelector(".hero-line2");
+    var typed = document.getElementById("typedLine");
+    if (!copy || (!line1 && !line2)) return;
+
+    var meas = document.createElement("span");
+    meas.className = "fit-measure";
+    meas.setAttribute("aria-hidden", "true");
+    copy.appendChild(meas);
+
+    function fit(el, text, avail) {
+      if (!el || !text) return;
+      el.style.fontSize = "";                       /* start from the CSS clamp value */
+      var cs = getComputedStyle(el);
+      var fs = parseFloat(cs.fontSize);
+      meas.style.fontFamily = cs.fontFamily;
+      meas.style.fontWeight = cs.fontWeight;
+      meas.style.letterSpacing = cs.letterSpacing;
+      meas.style.fontSize = fs + "px";
+      meas.textContent = text;
+      var w = meas.offsetWidth;
+      if (w > avail && w > 0) {
+        el.style.fontSize = Math.max(13, Math.floor((fs * avail / w) * 100) / 100) + "px";
+      }
+    }
+
+    function fitAll() {
+      var avail = copy.clientWidth;
+      if (!avail) return;
+      var t1 = window.ZohatecLang ? window.ZohatecLang.t("heroLine1") : (line1 ? line1.textContent : "");
+      /* heroZoom peaks at scale(1.07) — keep a 7% safety margin on line 1 */
+      if (line1) fit(line1, t1, avail / 1.07);
+      if (line2 && typed) {
+        var t2 = window.ZohatecLang ? window.ZohatecLang.t("heroLine2") : (typed.getAttribute("data-text") || "");
+        var caret = line2.querySelector(".type-caret");
+        var reserve = caret ? caret.offsetWidth + 6 : 0;
+        fit(line2, t2, avail - reserve);
+      }
+    }
+
+    var rT = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(rT); rT = setTimeout(fitAll, 140);
+    });
+    if (window.ZohatecLang) window.ZohatecLang.onLangChange(function () { setTimeout(fitAll, 60); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+    window.addEventListener("load", fitAll);
+    fitAll();
+  })();
+
+  /* ================= 5. Hero image slider — 1 placeholder, 4 images, 2s each, infinite ================= */
+  var slides = document.querySelectorAll(".hero-slider .slide");
+  var caption = document.getElementById("slideCaption");
+  var sliderEl = document.querySelector(".hero-slider");
+  /* Restart the glaze shine on every slide change so it is always in sync:
+     the shine sweeps across, and right after it the caption text appears. */
+  function restartGlaze() {
+    if (!sliderEl) return;
+    sliderEl.classList.remove("glazing");
+    void sliderEl.offsetWidth;
+    sliderEl.classList.add("glazing");
+  }
+  if (slides.length > 1) {
+    var slideIdx = 0;
+    var capKeys = ["svcWebTitle", "svcMktTitle", "svcSeoTitle", "svcVdoTitle"];
+    function showSlide(n) {
+      slides.forEach(function (s, i) {
+        s.classList.toggle("is-active", i === n);
+        s.setAttribute("aria-hidden", i === n ? "false" : "true");
+      });
+      if (caption) {
+        if (window.ZohatecLang) caption.textContent = window.ZohatecLang.t(capKeys[n % capKeys.length]);
+        /* replay the clock animation: spin in from the right, stop at the top-center */
+        caption.classList.remove("clock-in");
+        void caption.offsetWidth;
+        caption.classList.add("clock-in");
+      }
+      restartGlaze();
+    }
+    if (caption) {
+      caption.classList.add("clock-in");   /* first entrance on page load */
+    }
+    restartGlaze();
+    setInterval(function () {
+      slideIdx = (slideIdx + 1) % slides.length;
+      showSlide(slideIdx);
+    }, SITE_CONFIG.slideInterval);
+  } else if (caption) {
+    caption.classList.add("clock-in");
+  }
+
+  /* ================= 6. Hero typing effect (line 2) — loops forever, restarts on language change ================= */
+  var typedEl = document.getElementById("typedLine");
+  if (typedEl && !reduceMotion) {
+    var typeTimer = null;
+    function startTyping() {
+      if (typeTimer) { clearTimeout(typeTimer); typeTimer = null; }
+      var text = window.ZohatecLang ? window.ZohatecLang.t("heroLine2") : typedEl.getAttribute("data-text") || "";
+      var i = 0;
+      var deleting = false;
+      function tick() {
+        if (!deleting) {
+          i++;
+          typedEl.textContent = text.slice(0, i);
+          if (i >= text.length) {
+            deleting = true;
+            typeTimer = setTimeout(tick, 2400); /* hold the full sentence */
+            return;
+          }
+          typeTimer = setTimeout(tick, 65);
+        } else {
+          i -= 2;
+          if (i <= 0) { i = 0; deleting = false; }
+          typedEl.textContent = text.slice(0, i);
+          typeTimer = setTimeout(tick, deleting ? 24 : 65);
+        }
+      }
+      tick();
+    }
+    startTyping();
+    if (window.ZohatecLang) window.ZohatecLang.onLangChange(startTyping);
+  } else if (typedEl) {
+    /* prefers-reduced-motion: show the full sentence without animation */
+    if (window.ZohatecLang) {
+      typedEl.textContent = window.ZohatecLang.t("heroLine2");
+      window.ZohatecLang.onLangChange(function () {
+        typedEl.textContent = window.ZohatecLang.t("heroLine2");
+      });
+    }
+  }
+
+  /* ================= 7. FAQ accordion (from the online site) ================= */
+  var faqItems = document.querySelectorAll(".faq-list > li");
+  faqItems.forEach(function (item) {
+    item.addEventListener("click", function () {
+      var isOpen = item.classList.contains("open");
+      faqItems.forEach(function (li) {
+        li.classList.remove("open");
+        var a = li.querySelector(".faq-a");
+        if (a) a.style.maxHeight = null;
+      });
+      if (!isOpen) {
+        item.classList.add("open");
+        var a = item.querySelector(".faq-a");
+        if (a) a.style.maxHeight = a.scrollHeight + "px";
+      }
+    });
+  });
+
+  /* ================= 8. Toast notifications ================= */
+  var toastWrap = document.querySelector(".toast-wrap");
+  function toast(msgKey, type) {
+    if (!toastWrap) return;
+    var msg = window.ZohatecLang.t(msgKey);
+    var el = document.createElement("div");
+    el.className = "toast" + (type === "error" ? " toast--error" : "");
+    var icon = type === "error"
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>';
+    el.innerHTML = icon + "<span></span>";
+    el.querySelector("span").textContent = msg;
+    el.setAttribute("role", "status");
+    toastWrap.appendChild(el);
+    setTimeout(function () {
+      el.classList.add("is-leaving");
+      setTimeout(function () { el.remove(); }, 350);
+    }, 4200);
+  }
+  window.ZohatecToast = toast;
+
+  /* ================= 9. Contact form (validation, from the online site) =================
+     Name & email arrive pre-filled with default values; the default
+     disappears as soon as the user clicks into the field or types. */
+  var DEFAULT_FIELDS = [
+    { id: "name",  key: "formDefaultName" },
+    { id: "email", key: "formDefaultEmail" }
+  ];
+  DEFAULT_FIELDS.forEach(function (f) {
+    var el = document.getElementById(f.id);
+    if (!el) return;
+    if (el.value.trim() !== "") el.classList.add("is-default");
+    el.addEventListener("focus", function () {
+      if (el.classList.contains("is-default")) {
+        el.classList.remove("is-default");
+        el.value = "";
+      }
+    });
+    el.addEventListener("input", function () {
+      el.classList.remove("is-default");
+    });
+  });
+  function reapplyDefaultStyles() {
+    DEFAULT_FIELDS.forEach(function (f) {
+      var el = document.getElementById(f.id);
+      if (!el) return;
+      var def = window.ZohatecLang ? window.ZohatecLang.t(f.key) : "";
+      if (def && el.value === def) el.classList.add("is-default");
+    });
+  }
+  if (window.ZohatecLang) window.ZohatecLang.onLangChange(reapplyDefaultStyles);
+
+  if (form) {
+    function showErr(id, msg) {
+      var el = document.getElementById(id);
+      if (el) { el.textContent = msg; el.style.display = "block"; }
+    }
+    function clearErrs() {
+      form.querySelectorAll(".error-message").forEach(function (el) { el.style.display = "none"; el.textContent = ""; });
+      var s = document.getElementById("formSuccess");
+      if (s) s.style.display = "none";
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      clearErrs();
+      var valid = true;
+      var name = document.getElementById("name").value.trim();
+      var email = document.getElementById("email").value.trim();
+      var message = document.getElementById("message").value.trim();
+
+      if (name === "") { showErr("nameError", window.ZohatecLang.t("errNameReq")); valid = false; }
+      if (email === "") { showErr("emailError", window.ZohatecLang.t("errEmailReq")); valid = false; }
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr("emailError", window.ZohatecLang.t("errEmailInv")); valid = false; }
+      if (message === "") { showErr("messageError", window.ZohatecLang.t("errMsgReq")); valid = false; }
+
+      if (!valid) return;
+
+      var successBox = document.getElementById("formSuccess");
+      if (successBox) {
+        successBox.textContent = window.ZohatecLang.t("contactSuccess");
+        successBox.style.display = "block";
+      }
+      form.reset();
+      reapplyDefaultStyles();
+      setTimeout(function () { if (successBox) successBox.style.display = "none"; }, 5000);
+    });
+  }
+
+  /* ================= 10. WhatsApp + social links ================= */
+  var waUrl = "https://wa.me/" + SITE_CONFIG.whatsappNumber + "?text=" +
+    encodeURIComponent("Hello ZOHATEC! I would like a free consultation about growing my business online.");
+  document.querySelectorAll("[data-wa-link]").forEach(function (a) {
+    a.setAttribute("href", waUrl);
+    a.setAttribute("target", "_blank");
+    a.setAttribute("rel", "noopener noreferrer");
+  });
+  document.querySelectorAll("[data-social]").forEach(function (a) {
+    var key = a.getAttribute("data-social");
+    if (SITE_CONFIG.social[key]) {
+      a.setAttribute("href", SITE_CONFIG.social[key]);
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+
+  /* ================= 11. Our Work grid — 6 projects per page, auto pagination =================
+     The grid shows every .work-item that exists in the HTML; the pager below it
+     is built from the real count, so whenever new project cards are added later
+     (copy-paste a card) the extra pages appear automatically — 6 items per page. */
+  (function initWorkPagination() {
+    var grid = document.getElementById("workGrid");
+    var pager = document.getElementById("workPagination");
+    if (!grid || !pager) return;
+    var PER_PAGE = 6;
+    var items = Array.prototype.slice.call(grid.querySelectorAll(".work-item"));
+    if (!items.length) return;
+    var pages = Math.ceil(items.length / PER_PAGE);
+    var current = 1;
+    var section = grid.closest("section");
+
+    function t(key) {
+      return window.ZohatecLang ? window.ZohatecLang.t(key) : "";
+    }
+
+    function buildPager() {
+      pager.innerHTML = "";
+      if (pages <= 1) { pager.style.display = "none"; return; }
+      pager.style.display = "";
+
+      var mk = function (html, label, cls) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "work-page-btn" + (cls ? " " + cls : "");
+        b.innerHTML = html;
+        if (label) b.setAttribute("aria-label", label);
+        return b;
+      };
+      var prev = mk('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>', t("workPrev"), "nav-btn");
+      prev.addEventListener("click", function () { showPage(current - 1); });
+      pager.appendChild(prev);
+
+      for (var n = 1; n <= pages; n++) {
+        (function (n) {
+          var b = mk(String(n), t("workPage") + " " + n, "");
+          b.addEventListener("click", function () { showPage(n); });
+          pager.appendChild(b);
+        })(n);
+      }
+
+      var next = mk('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>', t("workNext"), "nav-btn");
+      next.addEventListener("click", function () { showPage(current + 1); });
+      pager.appendChild(next);
+    }
+
+    function showPage(n) {
+      current = Math.min(Math.max(1, n), pages);
+      items.forEach(function (item, i) {
+        var on = i >= (current - 1) * PER_PAGE && i < current * PER_PAGE;
+        item.style.display = on ? "" : "none";
+      });
+      var btns = pager.querySelectorAll(".work-page-btn");
+      btns.forEach(function (b, idx) {
+        if (b.classList.contains("nav-btn")) {
+          /* prev is btns[0], next is the last button */
+          var isPrev = idx === 0;
+          b.disabled = isPrev ? current === 1 : current === pages;
+        } else {
+          b.classList.toggle("active", idx === current);
+        }
+      });
+      /* Keep the section head in view when switching pages */
+      if (section) {
+        var top = section.getBoundingClientRect().top;
+        if (top < 0 || top > window.innerHeight * 0.45) {
+          section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        }
+      }
+    }
+
+    buildPager();
+    showPage(1);
+    if (window.ZohatecLang) {
+      window.ZohatecLang.onLangChange(function () { buildPager(); showPage(current); });
+    }
+  })();
+
+  /* ================= 12. Blog articles — Read More accordion =================
+     Each article shows its banner image, meta and headline; the detailed body
+     (sections, list, takeaway and CTA) expands in place on the SAME page when
+     "Read More" is tapped — no separate post pages, no reload. */
+  document.querySelectorAll(".post-article").forEach(function (art) {
+    var btn = art.querySelector(".post-more-btn");
+    var more = art.querySelector(".post-more");
+    if (!btn || !more) return;
+    btn.addEventListener("click", function () {
+      var open = art.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      more.style.maxHeight = open ? more.scrollHeight + "px" : "";
+      /* Recalculate right after the reveal transition ends, so late-loading
+         images or font swaps never clip the expanded text. */
+      if (open) setTimeout(function () { more.style.maxHeight = more.scrollHeight + "px"; }, 470);
+    });
+    /* When the language switches, text lengths change — re-fit open articles. */
+    if (window.ZohatecLang) {
+      window.ZohatecLang.onLangChange(function () {
+        if (art.classList.contains("is-open")) {
+          setTimeout(function () { more.style.maxHeight = more.scrollHeight + "px"; }, 60);
+        }
+      });
+    }
+  });
+})();

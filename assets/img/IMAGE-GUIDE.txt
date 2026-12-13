@@ -1,0 +1,86 @@
+════════════════════════════════════════════════════════════════════
+ ZOHATEC — ইমেজ গাইড (ব্যাচ-৮)
+════════════════════════════════════════════════════════════════════
+
+১) web-development.html — ক্যাটেগরি অনুযায়ী পোর্টফোলিও সেকশন
+────────────────────────────────────────────────────────────────────
+   ফোল্ডার: assets/img/work/  (আগের portfolio/ ফোল্ডারের বদলে এখন এই
+   ফোল্ডার ব্যবহার হচ্ছে — HTML গুলো ইতিমধ্যেই work/ ফোল্ডারে পয়েন্ট করে)
+   স্ক্রিনশট বসানোর নিয়ম: নিচের ফাইলের নাম হুবহু একই রেখে আপনার ছবিটি
+   এই ফোল্ডারে কপি করে দিন (পুরোনোটি ওভাররাইট হবে)। সবচেয়ে ভালো মাপ:
+   1200×750 px (অনুপাত 16:10)।
+
+   ▸ সেকশন ১ — Healthcare & Clinics (হেলথকেয়ার ও ক্লিনিক)
+     dent.jpg           →  Smile Dental Care        (dent.zohatec.com)
+     padma-clinic.jpg   →  Padma Care Clinic        (padma-clinic.zohatec.com)
+     doc-arif.jpg       →  Dr. Ariful Islam         (doctor.zohatec.com)
+     eye.jpg            →  Drishti Eye Hospital     (eye.zohatec.com)
+     niramoy.jpg        →  Niramoy Health Care      (niramoy.zohatec.com)
+
+   ▸ সেকশন ২ — Real Estate & Home Services
+     thikana.jpg        →  Thikana Properties       (thikana.zohatec.com)
+     barikhoj.jpg       →  Barikhoj                 (barikhoj.zohatec.com)
+     ghorseba.jpg       →  GhorSheba                (ghorseba.zohatec.com)
+
+   ▸ সেকশন ৩ — Business, Agency & Legal
+     grownex2.jpg       →  GrowNex 2               (grownex2.zohatec.com)
+     grownex3.jpg       →  GrowNex 3               (grownex3.zohatec.com)
+     insaf-legal.jpg    →  Insaf Legal Associates   (legal.zohatec.com)
+
+   ▸ সেকশন ৪ — Education & Learning
+     edubridge.jpg      →  EduBridge — Shikkha Setu (edubridge.zohatec.com)
+     edu-hub.jpg        →  EduHub                   (edu-hub.zohatec.com)
+     greenfield.jpg     →  Greenfield School & College (greenfield.zohatec.com)
+
+   ▸ সেকশন ৫ — Fashion & E-commerce
+     reshmi-fashion.jpg →  Fashion Hub              (fashion.zohatec.com)
+     gadget.jpg         →  Gadget Zone              (gadget.zohatec.com)
+
+   ▸ সেকশন ৬ — Travel, Food & Hospitality
+     padma-tour.jpg     →  Padma Travels            (padma-travels.zohatec.com)
+     padma-table.jpg    →  Padma Table              (resto.zohatec.com)
+     rosona.jpg         →  Roshona / রসোনা          (rosona.zohatec.com)
+
+   মোট ১৯টি কার্ড — সবগুলোর ছবি এখন assets/img/work/ থেকে আসে।
+
+২) digital-marketing.html — মার্কেটিং কেস-স্টাডি কার্ড (হিরোর পরেই)
+────────────────────────────────────────────────────────────────────
+   ফোল্ডার: assets/img/dm/   (মাপ: 1200×750)
+     dm-padma-travels.jpg → কার্ড ১ (Client Project) — Padma Travels
+     dm-resto.jpg         → কার্ড ২ (Client Project) — Padma Table
+     dm-edubridge.jpg     → কার্ড ৩ (Demo Project) — EduBridge
+     dm-gadget.jpg        → কার্ড ৪ (Demo Project) — Gadget Zone
+     dm-dent.jpg          → কার্ড ৫ (Demo Project) — Smile Dental
+   আপনার কাছে ক্যাম্পেইনের আসল রিপোর্ট/ড্যাশবোর্ড স্ক্রিনশট থাকলে
+   একই নামে বসিয়ে দিন।
+
+৩) seo-branding.html — SEO ও ব্র্যান্ডিং কেস-স্টাডি কার্ড (হিরোর পরেই)
+────────────────────────────────────────────────────────────────────
+   ফোল্ডার: assets/img/seo/   (মাপ: 1200×750)
+     seo-doctor.jpg   → কার্ড ১ (Client Project) — Dr. Ariful Islam
+     seo-legal.jpg    → কার্ড ২ (Client Project) — Insaf Legal
+     seo-fashion.jpg  → কার্ড ৩ (Client Project) — Fashion Hub
+     seo-eye.jpg      → কার্ড ৪ (Demo Project) — Drishti Eye Hospital
+     seo-edu-hub.jpg  → কার্ড ৫ (Demo Project) — EduHub
+
+৪) video.html — ভিডিও প্রজেক্ট (হিরোর পরেই)
+────────────────────────────────────────────────────────────────────
+   ফোল্ডার: assets/img/video/   (মাপ: 1280×720)
+     video-1.jpg → Promotional Video Editing  → YouTube: 0rhtLNootY0
+     video-2.jpg → Social Media Reels         → YouTube: jAvNgpcdD5k
+     video-3.jpg → Business Video Production  → YouTube: dN7ZpFh14vs
+     video-4.jpg → Video Ads Creation         → YouTube: K9vFWA1rnWc
+   প্লে বাটনে চাপলে কার্ডের ভেতরেই YouTube থেকে ভিডিও লোড হয়;
+   "Watch on YouTube" লিংকে নতুন ট্যাবে খোলে।
+
+৫) অন্যান্য (আগের ব্যাচ)
+────────────────────────────────────────────────────────────────────
+   assets/img/career/  → career.html এর চাকরির বিজ্ঞপ্তি ইমেজ
+   assets/img/blog/    → blog.html এর ৫টি ব্লগ ব্যানার
+
+════════════════════════════════════════════════════════════════════
+ নোট: নতুন সব সেকশন হিরো সেকশনের পরপরই বসানো আছে; প্রতিটি পেজে
+ header, মেনু ও footer আগের মতোই আছে; বাংলা পেজগুলোতেও (bn/) একই
+ সেকশন বাংলায় যোগ করা হয়েছে। vdo-editing.html এখন video.html এ
+ রিডাইরেক্ট হয় (পুরোনো লিংক ভাঙবে না)।
+════════════════════════════════════════════════════════════════════
