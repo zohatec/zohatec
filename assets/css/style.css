@@ -116,6 +116,9 @@ button { font: inherit; cursor: pointer; border: 0; background: none; }
   transition: background .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
 }
 .tb-btn svg { width: 15px; height: 15px; }
+/* Header About/Contact: white label — the icon keeps its own colour (currentColor) */
+.tb-btn span { color: var(--white); }
+.tb-btn:hover span, .tb-btn.active span { color: var(--navy); }
 /* Menu items zoom OUT on hover (per spec) */
 .tb-btn:hover { background: var(--yellow); color: var(--navy); border-color: var(--yellow); transform: scale(.93); }
 /* Scroll-spy: the header/menubar button of the section on screen lights up */
