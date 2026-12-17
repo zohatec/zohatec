@@ -684,6 +684,8 @@ var I18N = {
   pfWeb17C: { en: "Restaurant", bn: "রেস্টুরেন্ট" },
   pfWeb19T: { en: "Roshona", bn: "রসোনা" },
   pfWeb19C: { en: "Restaurant", bn: "রেস্টুরেন্ট" },
+  pfWeb20T: { en: "Coaching", bn: "কোচিং" },
+  pfWeb20C: { en: "Coaching Center", bn: "কোচিং সেন্টার" },
   pfDmK: { en: "Our Digital Marketing Work", bn: "আমাদের ডিজিটাল মার্কেটিং কাজ" },
   pfDmT: { en: "Marketing Campaigns That Fill The Pipeline", bn: "যে মার্কেটিং ক্যাম্পেইন সেলস পাইপলাইন ভরিয়ে দেয়" },
   pfDmL: { en: "Real client campaigns we run month after month, plus ready-to-launch demo funnels built on our own project templates — every number below comes from the ad dashboards we manage.", bn: "মাসের পর মাস আমরা যে রিয়েল ক্লায়েন্ট ক্যাম্পেইন চালাই, আর আমাদের নিজের টেমপ্লেটের ওপর বানানো লঞ্চ-রেডি ডেমো ফানেল — নিচের প্রতিটি সংখ্যা আমাদের পরিচালিত অ্যাড ড্যাশবোর্ড থেকেই।" },
