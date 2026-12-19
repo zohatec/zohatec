@@ -65,7 +65,7 @@
       "logo": "https://zohatec.com/assets/favicon.svg",
       "image": "https://zohatec.com/assets/img/web.jpg",
       "telephone": "+8801719550700",
-      "email": "info@zohatec.com",
+      "email": "zoha@zohatec.com",
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "sSBC Point, Samsadipur, Katakhali",
@@ -659,7 +659,34 @@
             <span data-i18n="contactPhone">+৮৮০ ১৭১৯ ৫৫০ ৭০০</span>
           </a>
         </div>
-        <form id="contactForm" novalidate>
+        <form id="contactForm" novalidate action="https://formsubmit.co/zoha@zohatec.com" method="POST">
+          <!-- FormSubmit ব্যাকএন্ড: ফর্মের বার্তা zoha@zohatec.com ইনবক্সে যায়,
+               ভিজিটর সাথে সাথেই একটি স্বয়ংক্রিয় ধন্যবাদ ইমেইল পায় (_autoresponse)
+               এবং ব্রাউজার বাংলা thanks পেজে নিয়ে যায় (_next)। নিচের তিনটি
+               hidden ভ্যালু সক্রিয় ভাষা অনুযায়ী language.js থেকে বদলায়
+               (fsSubject / fsAuto / fsNext)। -->
+          <input type="hidden" name="_subject" value="ZOHATEC ওয়েবসাইটে নতুন বার্তা (বাংলা)" data-i18n-attr="value:fsSubject" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="hidden" name="_autoresponse"
+            value="প্রিয় অতিথি,
+
+ZOHATEC-এ যোগাযোগ করার জন্য আপনাকে ধন্যবাদ!
+
+আপনার বার্তা আমরা পেয়েছি — আমাদের টিম ২৪ ঘণ্টার মধ্যে (রবি–বৃহস্পতি, সকাল ৯টা – বিকাল ৬টা) আপনার সাথে যোগাযোগ করবে।
+
+অথবা দরকার হলে এখনই যোগাযোগ করুন:
+WhatsApp: +880 1719 550 700
+ইমেইল: zoha@zohatec.com
+
+আমাদের সেবাসমূহ দেখুন: https://zohatec.com
+
+সম্মান নিয়ে,
+ZOHATEC টিম"
+            data-i18n-attr="value:fsAuto" />
+          <input type="hidden" name="_next" value="https://zohatec.com/bn/thanks.html" data-i18n-attr="value:fsNext" />
+          <!-- হানিপট: আসল ভিজিটর এটি দেখে না/ভরে না; বট ভরলে সাবমিশন বাদ পড়ে। -->
+          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="form-group">
             <label for="name" data-i18n="yourName">পুরো নাম</label>
             <input type="text" id="name" name="name" required autocomplete="name" value="মো: শামসুজজোহা খন্দকার" data-i18n-attr="value:formDefaultName" />
@@ -686,7 +713,7 @@
               <ul>
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span data-i18n="officeAddress">sSBC পয়েন্ট, সমসাদিপুর, কাটাখালী, রাজশাহী, বাংলাদেশ।</span></li>
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><a href="tel:+8801719550700" data-i18n="contactPhone">+৮৮০ ১৭১৯ ৫৫০ ৭০০</a></li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><a href="mailto:info@zohatec.com" data-i18n="officeEmail">info@zohatec.com</a></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><a href="mailto:zoha@zohatec.com" data-i18n="officeEmail">zoha@zohatec.com</a></li>
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span data-i18n="officeHours">রবি-বৃহঃ: সকাল ৯:০০ - সন্ধ্যা ৬:০০</span></li>
               </ul>
             </div>
@@ -754,7 +781,7 @@
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-              <a href="mailto:info@zohatec.com">info@zohatec.com</a>
+              <a href="mailto:zoha@zohatec.com">zoha@zohatec.com</a>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>

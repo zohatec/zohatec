@@ -254,9 +254,38 @@ var I18N = {
     en: "sSBC Point, Samsadipur, Katakhali, Rajshahi, Bangladesh.",
     bn: "sSBC পয়েন্ট, সমসাদিপুর, কাটাখালী, রাজশাহী, বাংলাদেশ।"
   },
-  officeEmail: { en: "info@zohatec.com", bn: "info@zohatec.com" },
+  officeEmail: { en: "zoha@zohatec.com", bn: "zoha@zohatec.com" },
   officeHours: { en: "Sun-Thu: 9:00 AM - 6:00 PM", bn: "রবি-বৃহঃ: সকাল ৯:০০ - সন্ধ্যা ৬:০০" },
   findUs: { en: "Find Us", bn: "আমাদেরকে খুঁজুন" },
+
+  /* ---------- Contact form → FormSubmit backend ----------
+     Hidden fields inside <form id="contactForm"> are bound to these keys
+     with data-i18n-attr="value:...", so the outgoing subject line, the
+     visitor's automatic thank-you email and the post-submit redirect all
+     follow the language the visitor is currently viewing. */
+  fsSubject: { en: "New Website Inquiry — ZOHATEC (English)", bn: "ZOHATEC ওয়েবসাইটে নতুন বার্তা (বাংলা)" },
+  fsAuto: {
+    en: "Dear visitor,\n\nThank you for contacting ZOHATEC!\n\nWe have received your message and our team will get back to you within 24 hours (Sunday–Thursday, 9:00 AM – 6:00 PM).\n\nFor anything urgent, reach us instantly:\nWhatsApp: +880 1719 550 700\nEmail: zoha@zohatec.com\n\nExplore our services: https://zohatec.com\n\nWarm regards,\nTeam ZOHATEC\nWeb Development · Digital Marketing · SEO & Branding · Video Editing",
+    bn: "প্রিয় অতিথি,\n\nZOHATEC-এ যোগাযোগ করার জন্য আপনাকে ধন্যবাদ!\n\nআপনার বার্তা আমরা পেয়েছি — আমাদের টিম ২৪ ঘণ্টার মধ্যে (রবি–বৃহস্পতি, সকাল ৯টা – বিকাল ৬টা) আপনার সাথে যোগাযোগ করবে।\n\nঅথবা দরকার হলে এখনই যোগাযোগ করুন:\nWhatsApp: +880 1719 550 700\nইমেইল: zoha@zohatec.com\n\nআমাদের সেবাসমূহ দেখুন: https://zohatec.com\n\nসম্মান নিয়ে,\nZOHATEC টিম"
+  },
+  fsNext: { en: "https://zohatec.com/thanks.html", bn: "https://zohatec.com/bn/thanks.html" },
+
+  /* ---------- Thank-you page ---------- */
+  thanksTitle: { en: "Thank You — ZOHATEC", bn: "ধন্যবাদ — ZOHATEC" },
+  thanksMeta: {
+    en: "Your message has been sent successfully. The ZOHATEC team will get back to you within 24 hours.",
+    bn: "আপনার বার্তা সফলভাবে পাঠানো হয়েছে। ZOHATEC টিম ২৪ ঘণ্টার মধ্যে আপনার সাথে যোগাযোগ করবে।"
+  },
+  thanksHeading: { en: "Thank You!", bn: "ধন্যবাদ!" },
+  thanksSub: {
+    en: "Your message has been sent successfully.",
+    bn: "আপনার বার্তা সফলভাবে পাঠানো হয়েছে।"
+  },
+  thanksNote: {
+    en: "A confirmation email is on its way to your inbox. Our team will get back to you within 24 hours (Sun–Thu, 9:00 AM – 6:00 PM).",
+    bn: "আপনার ইনবক্সে একটি নিশ্চিতকরণ ইমেইল পাঠানো হয়েছে। আমাদের টিম ২৪ ঘণ্টার মধ্যে (রবি–বৃহস্পতি, সকাল ৯টা – বিকাল ৬টা) আপনার সাথে যোগাযোগ করবে।"
+  },
+  thanksHome: { en: "Back to Home", bn: "হোমে ফিরে যান" },
 
   /* ---------- Footer ---------- */
   footerAbout: {
@@ -610,7 +639,7 @@ var I18N = {
   ppS8L1: { en: "show you the personal data we hold about you", bn: "আপনার সম্পর্কে আমাদের সংরক্ষিত ব্যক্তিগত তথ্য দেখাতে" },
   ppS8L2: { en: "correct anything that is wrong", bn: "ভুল কোনো তথ্য সংশোধন করতে" },
   ppS8L3: { en: "delete your data and stop contacting you", bn: "আপনার তথ্য মুছে ফেলতে ও যোগাযোগ বন্ধ রাখতে" },
-  ppS8Q1: { en: "Send any such request to info@zohatec.com and we will respond within 30 days.", bn: "এমন যেকোনো অনুরোধ পাঠান info@zohatec.com-এ — ৩০ দিনের মধ্যে আমরা সাড়া দেব।" },
+  ppS8Q1: { en: "Send any such request to zoha@zohatec.com and we will respond within 30 days.", bn: "এমন যেকোনো অনুরোধ পাঠান zoha@zohatec.com-এ — ৩০ দিনের মধ্যে আমরা সাড়া দেব।" },
   ppS9T: { en: "9. Children's Privacy", bn: "৯. শিশুদের প্রাইভেসি" },
   ppS9P1: { en: "Our services are directed at businesses. We do not knowingly collect personal data from children under 13. If you believe a child has shared information with us, contact us and we will delete it promptly.", bn: "আমাদের সেবা ব্যবসার জন্য। আমরা জানামতে ১৩ বছরের কম বয়সী শিশুদের ব্যক্তিগত তথ্য সংগ্রহ করি না। কোনো শিশু আমাদের তথ্য দিয়ে থাকলে যোগাযোগ করুন — আমরা দ্রুত তা মুছে ফেলব।" },
   ppS10T: { en: "10. International Visitors", bn: "১০. আন্তর্জাতিক ভিজিটর" },
@@ -618,7 +647,7 @@ var I18N = {
   ppS11T: { en: "11. Changes to This Policy", bn: "১১. এই পলিসিতে পরিবর্তন" },
   ppS11P1: { en: "If we update this policy, the new version will be published on this page with a new “last updated” date. Significant changes that affect how we use your data will be highlighted on the homepage.", bn: "এই পলিসি আপডেট করলে নতুন সংস্করণ এই পেজে নতুন “সর্বশেষ আপডেট” তারিখসহ প্রকাশ করা হবে। আপনার তথ্যের ব্যবহারকে প্রভাবিত করে এমন গুরুত্বপূর্ণ পরিবর্তন হোমপেজে উল্লেখ করা হবে।" },
   ppS12T: { en: "12. Contact Us About Privacy", bn: "১২. প্রাইভেসি নিয়ে আমাদের সাথে যোগাযোগ" },
-  ppS12P1: { en: "Questions about this policy or your data? Reach us at info@zohatec.com, call +880 1719 550 700 (Sun–Thu, 9:00 AM – 6:00 PM), or write to ZOHATEC, sSBC Point, Samsadipur, Katakhali, Rajshahi, Bangladesh.", bn: "এই পলিসি বা আপনার তথ্য নিয়ে প্রশ্ন আছে? লিখুন info@zohatec.com-এ, কল করুন +880 1719 550 700 (রবি–বৃহস্পতি, সকাল ৯টা – বিকাল ৬টা), অথবা ঠিকানায় চিঠি দিন — ZOHATEC, এসএসবিসি পয়েন্ট, সংসদীপুর, কাটাখালী, রাজশাহী, বাংলাদেশ।" },
+  ppS12P1: { en: "Questions about this policy or your data? Reach us at zoha@zohatec.com, call +880 1719 550 700 (Sun–Thu, 9:00 AM – 6:00 PM), or write to ZOHATEC, sSBC Point, Samsadipur, Katakhali, Rajshahi, Bangladesh.", bn: "এই পলিসি বা আপনার তথ্য নিয়ে প্রশ্ন আছে? লিখুন zoha@zohatec.com-এ, কল করুন +880 1719 550 700 (রবি–বৃহস্পতি, সকাল ৯টা – বিকাল ৬টা), অথবা ঠিকানায় চিঠি দিন — ZOHATEC, এসএসবিসি পয়েন্ট, সংসদীপুর, কাটাখালী, রাজশাহী, বাংলাদেশ।" },
 
   /* ---------- Batch 8: portfolio categories, marketing & SEO case studies, video projects ---------- */
   caseReal: { en: "Client Project", bn: "ক্লায়েন্ট প্রজেক্ট" },

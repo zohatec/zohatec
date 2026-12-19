@@ -14,7 +14,7 @@
 var SITE_CONFIG = {
   /* WhatsApp number in international format, digits only (no +, spaces or dashes) */
   whatsappNumber: "8801719550700",
-  email: "info@zohatec.com",
+  email: "zoha@zohatec.com",
   emailSubject: "Website inquiry — Free consultation request",
   slideInterval: 2000, /* each hero image stays 2 seconds */
   social: {
@@ -499,14 +499,29 @@ var SITE_CONFIG = {
 
       if (!valid) return;
 
-      var successBox = document.getElementById("formSuccess");
-      if (successBox) {
-        successBox.textContent = window.ZohatecLang.t("contactSuccess");
-        successBox.style.display = "block";
+      /* The hidden FormSubmit fields always follow the ACTIVE language:
+         language.js keeps them in sync on every Eng ↔ বাংলা switch, and we
+         re-read them from the dictionary here at submit time in case the
+         visitor switched language after page load. */
+      if (window.ZohatecLang) {
+        var setFs = function (name, key) {
+          var el = form.querySelector('[name="' + name + '"]');
+          if (el) el.setAttribute("value", window.ZohatecLang.t(key));
+        };
+        setFs("_subject", "fsSubject");
+        setFs("_autoresponse", "fsAuto");
+        setFs("_next", "fsNext");
       }
-      form.reset();
-      reapplyDefaultStyles();
-      setTimeout(function () { if (successBox) successBox.style.display = "none"; }, 5000);
+
+      /* Native POST to formsubmit.co → the inquiry lands in the ZOHATEC
+         mailbox (zoha@zohatec.com), the visitor instantly receives the
+         localized thank-you email (_autoresponse) and the browser is
+         redirected to the localized thanks page (_next).
+         form.submit() sends natively and skips this listener, so the
+         page navigates away right after the click. */
+      var sendBtn = form.querySelector(".contact-btn");
+      if (sendBtn) { sendBtn.disabled = true; sendBtn.style.opacity = "0.75"; }
+      form.submit();
     });
   }
 
