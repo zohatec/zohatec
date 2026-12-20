@@ -33,9 +33,11 @@ var I18N = {
   navMenuClose: { en: "Close services menu", bn: "সেবাসমূহের মেনু বন্ধ করুন" },
   navCta: { en: "Get Free Consultation", bn: "ফ্রি পরামর্শ নিন" },
   skipToContent: { en: "Skip to main content", bn: "মূল কন্টেন্টে যান" },
-  /* Default pre-filled values of the contact form (vanish on click / typing) */
-  formDefaultName: { en: "Md. Shamsuzzoha Khandakar", bn: "মো: শামসুজজোহা খন্দকার" },
-  formDefaultEmail: { en: "ssbcpoint@gmail.com", bn: "ssbcpoint@gmail.com" },
+  /* Contact form starts EMPTY so every visitor types their own name & email.
+     A pre-filled value could silently get submitted instead of the visitor's
+     own address — then the auto-response reaches the wrong inbox. */
+  formDefaultName: { en: "", bn: "" },
+  formDefaultEmail: { en: "", bn: "" },
   langSwitched: { en: "Language switched to English", bn: "ভাষা পরিবর্তন করা হয়েছে — বাংলা" },
 
   /* ---------- 4 services (menu bar, cards, footer) ---------- */
@@ -101,7 +103,7 @@ var I18N = {
   },
   wwdSeoDesc: {
     en: "Higher rankings and a stronger brand — get found on Google and remembered by customers.",
-    bn: "উঁচু র‍্যাংকিং ও শক্তিশালী ব্র্যান্ড — Google-এ খুঁজে পাওয়া যান, ক্রেতার মনে থেকে যান।"
+    bn: "উঁচু র‍্যাংকিং ও শক্তিশালী ব্র্যান্ড — Google-এ খুঁজে পাওয়া যায়, ক্রেতার মনে থেকে যায়।"
   },
   wwdVdoDesc: {
     en: "Scroll-stopping videos and reels that make your brand impossible to forget.",
