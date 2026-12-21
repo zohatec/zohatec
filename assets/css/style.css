@@ -817,6 +817,11 @@ html.js [data-reveal].reveal-left.is-visible {
   transition: opacity .7s cubic-bezier(.22, .61, .36, 1), transform .7s cubic-bezier(.22, .61, .36, 1);
   transition-delay: var(--rd, 0ms);
 }
+/* On narrow screens a 64px slide is jarring on full-width blocks and can
+   cause temporary horizontal overflow — soften the shift on phones. */
+@media (max-width: 768px) {
+  html.js [data-reveal].reveal-right, html.js [data-reveal].reveal-left { --tx: 22px; }
+}
 /* Hidden measuring span used by JS to keep each hero slogan on ONE line */
 .fit-measure {
   position: absolute; left: -9999px; top: 0;

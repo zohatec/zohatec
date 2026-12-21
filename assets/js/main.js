@@ -261,9 +261,20 @@ var SITE_CONFIG = {
           }
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -24px 0px" }
+      { threshold: 0, rootMargin: "0px 0px -24px 0px" }
     );
     items.forEach(function (el) { io.observe(el); });
+
+    /* Safety net: anything already inside the viewport at load time (e.g. the
+       page was opened straight onto a tall blog anchor like blog.html#b3)
+       becomes visible immediately. A non-zero threshold can never fire for
+       very tall articles on small screens — 12% of a 5000px post is larger
+       than the whole mobile viewport — so such items would stay shifted
+       (b1/b3/b5 bug). threshold: 0 + this pass fixes every case. */
+    items.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add("is-visible");
+    });
   }
   buildReveal();
 
