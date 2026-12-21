@@ -250,6 +250,10 @@ var SITE_CONFIG = {
       return;
     }
 
+    /* ===== COPIED 1:1 FROM THE ORIGINAL SITE (zohatec-old file.zip) =====
+       Exact same observer as the old site: threshold 0.12 + -24px bottom
+       margin, observed synchronously — this is the smooth right/left slide
+       the site used to have. */
     var io = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
@@ -261,20 +265,23 @@ var SITE_CONFIG = {
           }
         });
       },
-      { threshold: 0, rootMargin: "0px 0px -24px 0px" }
+      { threshold: 0.12, rootMargin: "0px 0px -24px 0px" }
     );
     items.forEach(function (el) { io.observe(el); });
 
-    /* Safety net: anything already inside the viewport at load time (e.g. the
-       page was opened straight onto a tall blog anchor like blog.html#b3)
-       becomes visible immediately. A non-zero threshold can never fire for
-       very tall articles on small screens — 12% of a 5000px post is larger
-       than the whole mobile viewport — so such items would stay shifted
-       (b1/b3/b5 bug). threshold: 0 + this pass fixes every case. */
-    items.forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add("is-visible");
-    });
+    /* Invisible safety net (not part of the animation): if an element sits
+       DEEP inside the viewport but never got revealed (a full blog article
+       opened directly on a phone — 12% of it is taller than the screen, the
+       old b1/b3/b5 stuck bug), show it shortly after load. Normal-height
+       items always reach 12% long before this, so they animate exactly as
+       on the old site; this only rescues permanently-hidden states. */
+    setTimeout(function () {
+      items.forEach(function (el) {
+        if (el.classList.contains("is-visible")) return;
+        var r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight - 80 && r.bottom > 80) el.classList.add("is-visible");
+      });
+    }, 1500);
   }
   buildReveal();
 
