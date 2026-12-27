@@ -526,18 +526,106 @@ var SITE_CONFIG = {
       return true;
     }
 
-    /* Live warning: the moment the visitor types an invalid email the field
-       turns red with a bilingual warning; once it becomes valid it turns
-       green. Sending stays blocked until the address is valid. */
+    /* ================= Email validation — 4 layers =================
+       1. Strict format check       — instant, on every keystroke
+       2. Popular-domain typos      — instant "Did you mean …?" warning
+       3. Disposable/temp addresses — instant block
+       4. DNS (MX) check via dns.google — the domain must really be able to
+          RECEIVE mail, otherwise the message could never arrive at
+          zoha@zohatec.com. If the DNS service is unreachable we trust the
+          format check instead, so a real visitor is never blocked by a
+          network hiccup. */
     var emailInput = document.getElementById("email");
     var emailErrEl = document.getElementById("emailError");
     var emailTimer = 0;
-    function setEmailState(state) {
+    var emailSeq = 0;   /* token — stale async DNS results are ignored */
+    var mxCache = {};   /* domain → true (can receive) | false (cannot) */
+
+    /* Built-in English fallbacks: warnings stay readable even if a new
+       main.js is served with an older language.js that misses a key. */
+    var EMAIL_MSGS = {
+      errEmailInv: "Please enter a valid email address — e.g. name@example.com",
+      errEmailDns: "This email domain can't receive mail — please check the address (e.g. name@gmail.com)",
+      errEmailDisposable: "Temporary or disposable email addresses are not allowed — please use your real email address",
+      errEmailSuggest: "Did you mean {s}?"
+    };
+    function tr(key) {
+      var v = window.ZohatecLang ? window.ZohatecLang.t(key) : "";
+      return (typeof v === "string" && v) ? v : (EMAIL_MSGS[key] || key);
+    }
+
+    var POPULAR_DOMAINS = ["gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.uk", "yahoo.com.bd", "outlook.com", "hotmail.com", "hotmail.co.uk", "live.com", "msn.com", "aol.com", "icloud.com", "me.com", "protonmail.com", "proton.me", "mail.com", "zoho.com", "gmx.com", "yandex.com", "mail.ru"];
+    var DISPOSABLE_DOMAINS = ["mailinator.com", "yopmail.com", "guerrillamail.com", "sharklasers.com", "grr.la", "10minutemail.com", "temp-mail.org", "tempmail.com", "tempmail.net", "throwawaymail.com", "getnada.com", "dispostable.com", "maildrop.cc", "fakeinbox.com", "trashmail.com", "mailnesia.com", "tempinbox.com", "mailcatch.com", "mohmal.com", "emailondeck.com", "spam4.me", "discard.email", "tempr.email", "1secmail.com", "burnermail.io", "instant-mail.de", "mailsac.com", "tempail.com"];
+
+    function levenshtein(a, b) {
+      var m = a.length, n = b.length, i, j;
+      if (!m) return n;
+      if (!n) return m;
+      var prev = [], cur = [];
+      for (j = 0; j <= n; j++) prev[j] = j;
+      for (i = 1; i <= m; i++) {
+        cur = [i];
+        for (j = 1; j <= n; j++) {
+          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+        }
+        prev = cur.slice();
+      }
+      return prev[n];
+    }
+
+    /* Instant layer: disposable list + near-miss popular domains.
+       Returns null when the domain passes, otherwise a fault object. */
+    function quickDomainFault(v) {
+      var at = v.lastIndexOf("@");
+      var domain = v.slice(at + 1).toLowerCase();
+      if (DISPOSABLE_DOMAINS.indexOf(domain) !== -1) return { key: "errEmailDisposable" };
+      var best = null, bestDist = 99;
+      for (var i = 0; i < POPULAR_DOMAINS.length; i++) {
+        var d = levenshtein(domain, POPULAR_DOMAINS[i]);
+        if (d < bestDist) { bestDist = d; best = POPULAR_DOMAINS[i]; }
+      }
+      if (best && domain !== best && bestDist <= (best.length >= 8 ? 2 : 1)) {
+        return { key: "errEmailSuggest", suggest: v.slice(0, at + 1) + best };
+      }
+      return null;
+    }
+
+    function faultMessage(fault) {
+      return tr(fault.key).replace("{s}", fault.suggest || "");
+    }
+
+    /* DNS layer: MX record, or an A record fallback (RFC 5321 §5.1).
+       Resolves true / false; "unknown" when the lookup itself fails. */
+    function domainCanReceiveMail(domain) {
+      if (domain in mxCache) return Promise.resolve(mxCache[domain]);
+      var query = function (type) {
+        return fetch("https://dns.google/resolve?name=" + encodeURIComponent(domain) + "&type=" + type)
+          .then(function (r) { return r.json(); })
+          .then(function (j) { return !!(j && j.Status === 0 && j.Answer && j.Answer.length > 0); });
+      };
+      return query("MX").then(function (hasMx) {
+        if (hasMx) { mxCache[domain] = true; return true; }
+        return query("A").then(function (hasA) {
+          mxCache[domain] = hasA;
+          return hasA;
+        });
+      }).catch(function () { return "unknown"; });
+    }
+
+    function emailFault(v) {
+      if (!isEmailValid(v)) return { key: "errEmailInv" };
+      return quickDomainFault(v);
+    }
+
+    /* Live warning: while the visitor types, the field turns red the moment
+       the address looks wrong, and green only once the domain is proven
+       able to receive mail. Sending stays blocked until then. */
+    function setEmailState(state, msg) {
       if (!emailInput || !emailErrEl) return;
       emailInput.classList.remove("input-invalid", "input-valid");
       if (state === "bad") {
         emailInput.classList.add("input-invalid");
-        emailErrEl.textContent = window.ZohatecLang.t("errEmailInv");
+        emailErrEl.textContent = msg || tr("errEmailInv");
         emailErrEl.style.display = "block";
       } else if (state === "ok") {
         emailInput.classList.add("input-valid");
@@ -551,13 +639,24 @@ var SITE_CONFIG = {
     function liveEmailCheck() {
       if (!emailInput) return;
       var v = emailInput.value.trim();
-      if (v === "") setEmailState("");
-      else setEmailState(isEmailValid(v) ? "ok" : "bad");
+      emailSeq++;
+      var seq = emailSeq;
+      if (v === "") { setEmailState(""); return; }
+      var fault = emailFault(v);
+      if (fault) { setEmailState("bad", faultMessage(fault)); return; }
+      setEmailState(""); /* format OK — green only after the DNS check */
+      var domain = v.slice(v.lastIndexOf("@") + 1).toLowerCase();
+      domainCanReceiveMail(domain).then(function (res) {
+        if (seq !== emailSeq) return;              /* newer keystroke won */
+        if (!emailInput || emailInput.value.trim() !== v) return;
+        if (res === false) setEmailState("bad", tr("errEmailDns"));
+        else setEmailState("ok");                  /* true or "unknown" */
+      });
     }
     if (emailInput) {
       emailInput.addEventListener("input", function () {
         clearTimeout(emailTimer);
-        emailTimer = setTimeout(liveEmailCheck, 300);
+        emailTimer = setTimeout(liveEmailCheck, 350);
       });
       emailInput.addEventListener("blur", liveEmailCheck);
     }
@@ -585,41 +684,67 @@ var SITE_CONFIG = {
         showErr("emailError", window.ZohatecLang.t("errEmailReq"));
         if (emailInput) { emailInput.classList.add("input-invalid"); emailInput.focus(); }
         valid = false;
-      } else if (!isEmailValid(email)) {
-        /* Invalid address → warning + hard stop: form.submit() further down
-           is never reached, so nothing is POSTed to formsubmit.co and no
-           mail can arrive at zoha@zohatec.com. */
-        showErr("emailError", window.ZohatecLang.t("errEmailInv"));
-        if (emailInput) { emailInput.classList.add("input-invalid"); emailInput.focus(); }
-        valid = false;
+      } else {
+        /* Invalid address (wrong format, typo, disposable or a domain that
+           cannot receive mail) → warning + hard stop: form.submit() further
+           down is never reached, so nothing is POSTed to formsubmit.co and
+           no mail can arrive at zoha@zohatec.com. */
+        var fault = emailFault(email);
+        if (fault) {
+          showErr("emailError", faultMessage(fault));
+          if (emailInput) { emailInput.classList.add("input-invalid"); emailInput.focus(); }
+          valid = false;
+        }
       }
       if (message === "") { showErr("messageError", window.ZohatecLang.t("errMsgReq")); valid = false; }
 
       if (!valid) return;
-
-      /* The hidden FormSubmit fields always follow the ACTIVE language:
-         language.js keeps them in sync on every Eng ↔ বাংলা switch, and we
-         re-read them from the dictionary here at submit time in case the
-         visitor switched language after page load. */
-      if (window.ZohatecLang) {
-        var setFs = function (name, key) {
-          var el = form.querySelector('[name="' + name + '"]');
-          if (el) el.setAttribute("value", window.ZohatecLang.t(key));
-        };
-        setFs("_subject", "fsSubject");
-        setFs("_autoresponse", "fsAuto");
-        setFs("_next", "fsNext");
-      }
 
       /* Native POST to formsubmit.co → the inquiry lands in the ZOHATEC
          mailbox (zoha@zohatec.com), the visitor instantly receives the
          localized thank-you email (_autoresponse) and the browser is
          redirected to the localized thanks page (_next).
          form.submit() sends natively and skips this listener, so the
-         page navigates away right after the click. */
+         page navigates away right after the click.
+         One final DNS gate before sending: a domain that cannot receive
+         mail (no MX / A record) stops here with a warning. If the DNS
+         service itself is unreachable the send proceeds anyway — a network
+         hiccup must never stop a real visitor. */
       var sendBtn = form.querySelector(".contact-btn");
+      var finishSend = function () {
+        /* The hidden FormSubmit fields always follow the ACTIVE language:
+           language.js keeps them in sync on every Eng ↔ বাংলা switch, and
+           we re-read them from the dictionary here at submit time in case
+           the visitor switched language after page load. */
+        if (window.ZohatecLang) {
+          var setFs = function (name, key) {
+            var el = form.querySelector('[name="' + name + '"]');
+            if (el) el.setAttribute("value", window.ZohatecLang.t(key));
+          };
+          setFs("_subject", "fsSubject");
+          setFs("_autoresponse", "fsAuto");
+          setFs("_next", "fsNext");
+        }
+        form.submit();
+      };
       if (sendBtn) { sendBtn.disabled = true; sendBtn.style.opacity = "0.75"; }
-      form.submit();
+      var domGate = email.slice(email.lastIndexOf("@") + 1).toLowerCase();
+      var settled = false;
+      var gateTimer = setTimeout(function () {
+        if (!settled) { settled = true; finishSend(); } /* DNS too slow → send */
+      }, 4000);
+      domainCanReceiveMail(domGate).then(function (res) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(gateTimer);
+        if (res === false) {
+          showErr("emailError", tr("errEmailDns"));
+          if (emailInput) { emailInput.classList.add("input-invalid"); emailInput.focus(); }
+          if (sendBtn) { sendBtn.disabled = false; sendBtn.style.opacity = ""; }
+        } else {
+          finishSend();
+        }
+      });
     });
   }
 

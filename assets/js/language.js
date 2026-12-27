@@ -48,7 +48,7 @@ var I18N = {
 
   /* ---------- Hero ---------- */
   heroLine1: { en: "Your Vision : Our Expertise", bn: "আপনার ভিশন : আমাদের দক্ষতা" },
-  heroLine2: { en: "Build a Powerful Online Presence", bn: "গড়ে তুলুন শক্তিশালী অনলাইন উপস্থিতি" },
+  heroLine2: { en: "Build A Powerful Online Presence", bn: "গড়ে তুলুন শক্তিশালী অনলাইন উপস্থিতি" },
   heroSub: {
     en: "Everything Your Business Needs to Thrive Online — We deliver everything your business needs to stand out, grow, and succeed online.",
     bn: "অনলাইনে সফল হতে আপনার ব্যবসার যা যা প্রয়োজন — আপনার ব্যবসাকে আলাদা করে তুলতে, বাড়াতে ও সফল করতে যা যা প্রয়োজন, সবকিছুই আমরা ডেলিভার করি।"
@@ -250,6 +250,9 @@ var I18N = {
   errNameReq: { en: "Name is required", bn: "নাম প্রয়োজন" },
   errEmailReq: { en: "Email is required", bn: "ইমেইল প্রয়োজন" },
   errEmailInv: { en: "Please enter a valid email address — e.g. name@example.com", bn: "সঠিক ইমেইল ঠিকানা দিন — যেমন: name@example.com" },
+  errEmailDns: { en: "This email domain can't receive mail — please check the address (e.g. name@gmail.com)", bn: "এই ঠিকানায় মেইল পৌঁছাতে পারবে না — ঠিকানাটি আরেকবার দেখুন (যেমন: name@gmail.com)" },
+  errEmailDisposable: { en: "Temporary or disposable email addresses are not allowed — please use your real email address", bn: "সাময়িক বা অস্থায়ী ইমেইল ঠিকানা চলবে না — আপনার প্রকৃত ইমেইল ঠিকানা ব্যবহার করুন" },
+  errEmailSuggest: { en: "Did you mean {s}?", bn: "আপনি কি {s} লিখতে চেয়েছিলেন?" },
   errMsgReq: { en: "Message cannot be empty", bn: "বার্তা খালি রাখা যাবে না" },
   officeTitle: { en: "Our Office", bn: "আমাদের অফিস" },
   officeAddress: {
