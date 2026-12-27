@@ -575,7 +575,9 @@ var SITE_CONFIG = {
       btnSending: "Sending…",
       popFailTitle: "Message Not Sent",
       popFailText: "Sorry — your message could not be sent just now. Please check your internet connection and try again, or email us directly:",
-      popFailRetry: "Try Again"
+      popFailRetry: "Try Again",
+      popBadEmailText: "The email address you entered looks wrong or doesn't exist, so nothing was sent. Please correct your email address and try again.",
+      popBadEmailBtn: "Fix & Try Again"
     };
     function tr(key) {
       var v = window.ZohatecLang ? window.ZohatecLang.t(key) : "";
@@ -769,6 +771,55 @@ var SITE_CONFIG = {
       var s = document.getElementById("formSuccess");
       if (s) s.style.display = "none";
     }
+    /* ---------- SEND (AJAX) helpers (form scope — shared by the submit
+       handler AND the failure popup's Try Again button) ----------
+       Success → the browser is redirected to the localized thanks page
+       (the same _next as before; language.js keeps it language-correct).
+       Failure → NO navigation to any other page: a bilingual popup opens
+       over the form, the typed message is preserved and the visitor can
+       simply tap Try Again.
+       One final deliverability gate before sending: only a PROVEN invalid
+       address stops the send. "unknown" (verification API or DNS
+       unreachable) never blocks a real visitor — an infrastructure hiccup
+       must not cost an inquiry. */
+    var sendBtn = form.querySelector(".contact-btn");
+    /* Turn the submit button busy / idle. The resting label is captured at
+       the moment of going busy, so a mid-flow Eng ↔ বাংলা language switch
+       can never restore a stale label. */
+    var setSending = function (on) {
+      if (!sendBtn) return;
+      if (on) {
+        setSending.label = sendBtn.textContent;
+        sendBtn.disabled = true;
+        sendBtn.classList.add("is-busy");
+        sendBtn.textContent = tr("btnSending");
+      } else {
+        sendBtn.disabled = false;
+        sendBtn.classList.remove("is-busy");
+        if (setSending.label) sendBtn.textContent = setSending.label;
+      }
+    };
+
+    /* One automatic retry: a dropped response or a momentary network blip
+       must not cost an inquiry. If the retry fails too, the visitor sees
+       the popup (stays on the page, message preserved). `attempt` lives in
+       THIS scope so the popup's Try Again button can really re-send without
+       reloading or leaving the page. */
+    var attempt = function (retriesLeft) {
+      sendViaAjax().then(function () {
+        /* SUCCESS → localized thanks page */
+        var next = form.querySelector('[name="_next"]');
+        window.location.href = (next && next.value) ||
+          (window.ZohatecLang && window.ZohatecLang.currentLang() === "bn"
+            ? "/bn/thanks.html" : "/thanks.html");
+      }).catch(function () {
+        if (retriesLeft > 0) { attempt(retriesLeft - 1); return; }
+        /* FAILURE → popup, stay on the page */
+        setSending(false);
+        showSendFailPopup("network");
+      });
+    };
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       clearErrs();
@@ -792,6 +843,9 @@ var SITE_CONFIG = {
           showErr("emailError", faultMessage(fault));
           if (emailInput) { emailInput.classList.add("input-invalid"); emailInput.focus(); }
           valid = false;
+          /* Wrong address = the message will NOT be sent → the user sees the
+             "Message Not Sent" popup, not just the small field warning. */
+          showSendFailPopup("email");
         }
       }
       if (message === "") { showErr("messageError", window.ZohatecLang.t("errMsgReq")); valid = false; }
@@ -808,40 +862,18 @@ var SITE_CONFIG = {
          invalid address stops the send. "unknown" (verification API or DNS
          unreachable) never blocks a real visitor — an infrastructure
          hiccup must not cost an inquiry. */
-      var sendBtn = form.querySelector(".contact-btn");
-      var btnLabel = sendBtn ? sendBtn.textContent : "";
-      var setSending = function (on) {
-        if (!sendBtn) return;
-        sendBtn.disabled = on;
-        sendBtn.classList.toggle("is-busy", on);
-        sendBtn.textContent = on ? tr("btnSending") : btnLabel;
-      };
-
       setSending(true);
       deliverabilityVerdict(email, true).then(function (verdict) {
         if (verdict === "invalid") {
+          /* Address proven non-existent / unable to receive mail → nothing
+             is sent to zoha@zohatec.com and the "Message Not Sent" popup
+             opens over the form (plus the precise warning under the field). */
           setSending(false);
           showErr("emailError", tr(existMsgKey()));
           if (emailInput) { emailInput.classList.add("input-invalid"); emailInput.focus(); }
+          showSendFailPopup("email");
           return;
         }
-        /* One automatic retry: a dropped response or a momentary network
-           blip must not cost an inquiry. If the retry fails too, the
-           visitor sees the popup (stays on the page, message preserved). */
-        var attempt = function (retriesLeft) {
-          sendViaAjax().then(function () {
-            /* SUCCESS → localized thanks page */
-            var next = form.querySelector('[name="_next"]');
-            window.location.href = (next && next.value) ||
-              (window.ZohatecLang && window.ZohatecLang.currentLang() === "bn"
-                ? "/bn/thanks.html" : "/thanks.html");
-          }).catch(function () {
-            if (retriesLeft > 0) { attempt(retriesLeft - 1); return; }
-            /* FAILURE → popup, stay on the page */
-            setSending(false);
-            showSendFailPopup();
-          });
-        };
         attempt(1);
       });
     });
@@ -887,11 +919,30 @@ var SITE_CONFIG = {
     }
 
     /* Send-failure popup — bilingual, built on the fly (no HTML change
-       needed on any page). Explains that nothing was sent, offers the
-       direct email fallback and a Try Again button. Closes via the ×,
-       the backdrop, Escape or Try Again. */
-    function showSendFailPopup() {
-      if (document.querySelector(".mail-popup-overlay")) return;
+       needed on any page). Two variants:
+       • "email"   — the address was rejected (wrong / never created / its
+                     domain cannot receive mail). Nothing was sent. The
+                     visitor is asked to correct the address; Try Again
+                     closes the popup and focuses the email field.
+       • "network" — the verification passed but the send itself failed
+                     (connection, FormSubmit outage). The visitor can tap
+                     Try Again to re-send immediately, or use the direct
+                     email fallback. Both keep the visitor ON the page and
+                     preserve the typed message. */
+    function showSendFailPopup(variant) {
+      var existing = document.querySelector(".mail-popup-overlay");
+      if (existing) {
+        /* A popup that is mid-fade-out (is-closing) is already leaving the
+           screen — yank it out right away so a NEW failure can show its
+           popup instantly. This happens when the popup's Try Again re-send
+           fails within the 200 ms close animation: without this, the new
+           popup would be silently swallowed and the visitor would think
+           everything is fine while nothing was sent. A fully open popup
+           still wins — never stack two popups. */
+        if (existing.classList.contains("is-closing")) existing.remove();
+        else return;
+      }
+      var isEmail = variant === "email";
       var ov = document.createElement("div");
       ov.className = "mail-popup-overlay";
       ov.setAttribute("role", "dialog");
@@ -908,12 +959,12 @@ var SITE_CONFIG = {
         '</div>' +
         '<h3 id="mailPopTitle" class="mail-popup-title"></h3>' +
         '<p class="mail-popup-text"></p>' +
-        '<a class="mail-popup-mail" href="mailto:zoha@zohatec.com">zoha@zohatec.com</a>' +
+        (isEmail ? '' : '<a class="mail-popup-mail" href="mailto:zoha@zohatec.com">zoha@zohatec.com</a>') +
         '<button type="button" class="contact-btn mail-popup-retry"></button>';
       ov.appendChild(card);
       card.querySelector(".mail-popup-title").textContent = tr("popFailTitle");
-      card.querySelector(".mail-popup-text").textContent = tr("popFailText");
-      card.querySelector(".mail-popup-retry").textContent = tr("popFailRetry");
+      card.querySelector(".mail-popup-text").textContent = tr(isEmail ? "popBadEmailText" : "popFailText");
+      card.querySelector(".mail-popup-retry").textContent = tr(isEmail ? "popBadEmailBtn" : "popFailRetry");
       document.body.appendChild(ov);
       var onKey = function (ev) { if (ev.key === "Escape") close(); };
       var close = function () {
@@ -922,7 +973,21 @@ var SITE_CONFIG = {
         setTimeout(function () { ov.remove(); }, 200);
       };
       ov.querySelector(".mail-popup-x").addEventListener("click", close);
-      ov.querySelector(".mail-popup-retry").addEventListener("click", close);
+      ov.querySelector(".mail-popup-retry").addEventListener("click", function () {
+        close();
+        if (isEmail) {
+          /* Put the cursor straight into the wrong address so the visitor
+             can fix it without hunting for the field. */
+          if (emailInput) {
+            emailInput.focus();
+            emailInput.select && emailInput.select();
+          }
+        } else {
+          /* Real re-send: the popup's Try Again repeats the AJAX send. */
+          setSending(true);
+          attempt(1);
+        }
+      });
       ov.addEventListener("click", function (ev) { if (ev.target === ov) close(); });
       document.addEventListener("keydown", onKey);
       var retry = card.querySelector(".mail-popup-retry");

@@ -1066,6 +1066,11 @@ html.js [data-reveal].reveal-left.is-visible {
   .faq-imgbox { flex: 0 0 auto; width: 100%; height: 200px; background: var(--purple); border-radius: 20px; padding: 14px 20px; }
   .contact-container { padding: 26px 20px; }
   .contact-info-grid { grid-template-columns: 1fr; }
+  /* MOBILE MAP: the map breaks out of the padded card and fills the whole
+     screen width (edge-to-edge), with a proper phone-sized height. Before
+     this, a 250px-tall strip inside the card looked tiny on phones. */
+  .info-map { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
+  .info-map iframe { height: min(96vw, 420px); border-radius: 0; box-shadow: none; }
   /* Extra room at the very bottom so the stacked footer lines can never
      touch the floating scroll-to-top button */
   .site-footer { padding-bottom: 84px; }

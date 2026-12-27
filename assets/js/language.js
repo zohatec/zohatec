@@ -261,6 +261,11 @@ var I18N = {
     bn: "দুঃখিত! এই মুহূর্তে আপনার বার্তা পাঠানো যায়নি। ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন, অথবা সরাসরি ইমেইল করুন:"
   },
   popFailRetry: { en: "Try Again", bn: "আবার চেষ্টা করুন" },
+  popBadEmailText: {
+    en: "The email address you entered looks wrong or doesn't exist, so nothing was sent. Please correct your email address and try again.",
+    bn: "আপনার দেওয়া ইমেইল ঠিকানাটি ভুল বা এই ইমেইলের অস্তিত্ব নেই — তাই বার্তা পাঠানো যায়নি। অনুগ্রহ করে ইমেইল ঠিকানাটি সঠিক করে আবার চেষ্টা করুন।"
+  },
+  popBadEmailBtn: { en: "Fix & Try Again", bn: "ঠিক করে আবার পাঠান" },
   errMsgReq: { en: "Message cannot be empty", bn: "বার্তা খালি রাখা যাবে না" },
   officeTitle: { en: "Our Office", bn: "আমাদের অফিস" },
   officeAddress: {
