@@ -493,12 +493,82 @@ var SITE_CONFIG = {
   if (window.ZohatecLang) window.ZohatecLang.onLangChange(reapplyDefaultStyles);
 
   if (form) {
+    /* JS is running → switch off the browser's native validation bubbles so
+       our own bilingual warnings are shown instead. If JavaScript were off,
+       the browser itself would enforce type=email + required + pattern and
+       stop invalid data right there (the form tag no longer has novalidate). */
+    form.noValidate = true;
+
+    /* Strict email format gate. The old regex ^[^\s@]+@[^\s@]+\.[^\s@]+$
+       let clearly invalid addresses through to zoha@zohatec.com — e.g.
+       a@b (no TLD), a@-b.c, a@b..c, a@.b.c, a@b.c., .user@x.com,
+       user.@x.com, a@b.c1, "a @b.c", 300-character strings. This one checks
+       the local part, every domain label, the TLD and the length limits. */
+    function isEmailValid(v) {
+      if (v.length > 254) return false;
+      var at = v.lastIndexOf("@");
+      if (at <= 0 || at === v.length - 1) return false;
+      if (v.indexOf("..") !== -1) return false;
+      var local = v.slice(0, at);
+      var domain = v.slice(at + 1);
+      if (local.length > 64) return false;
+      if (local.charAt(0) === "." || local.charAt(local.length - 1) === ".") return false;
+      if (!/^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+$/.test(local)) return false;
+      if (domain.charAt(0) === "." || domain.charAt(domain.length - 1) === ".") return false;
+      var labels = domain.split(".");
+      if (labels.length < 2) return false;
+      if (!/^[A-Za-z]{2,}$/.test(labels[labels.length - 1])) return false;
+      for (var i = 0; i < labels.length; i++) {
+        var L = labels[i];
+        if (L.length === 0 || L.length > 63) return false;
+        if (!/^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$/.test(L)) return false;
+      }
+      return true;
+    }
+
+    /* Live warning: the moment the visitor types an invalid email the field
+       turns red with a bilingual warning; once it becomes valid it turns
+       green. Sending stays blocked until the address is valid. */
+    var emailInput = document.getElementById("email");
+    var emailErrEl = document.getElementById("emailError");
+    var emailTimer = 0;
+    function setEmailState(state) {
+      if (!emailInput || !emailErrEl) return;
+      emailInput.classList.remove("input-invalid", "input-valid");
+      if (state === "bad") {
+        emailInput.classList.add("input-invalid");
+        emailErrEl.textContent = window.ZohatecLang.t("errEmailInv");
+        emailErrEl.style.display = "block";
+      } else if (state === "ok") {
+        emailInput.classList.add("input-valid");
+        emailErrEl.style.display = "none";
+        emailErrEl.textContent = "";
+      } else {
+        emailErrEl.style.display = "none";
+        emailErrEl.textContent = "";
+      }
+    }
+    function liveEmailCheck() {
+      if (!emailInput) return;
+      var v = emailInput.value.trim();
+      if (v === "") setEmailState("");
+      else setEmailState(isEmailValid(v) ? "ok" : "bad");
+    }
+    if (emailInput) {
+      emailInput.addEventListener("input", function () {
+        clearTimeout(emailTimer);
+        emailTimer = setTimeout(liveEmailCheck, 300);
+      });
+      emailInput.addEventListener("blur", liveEmailCheck);
+    }
+
     function showErr(id, msg) {
       var el = document.getElementById(id);
       if (el) { el.textContent = msg; el.style.display = "block"; }
     }
     function clearErrs() {
       form.querySelectorAll(".error-message").forEach(function (el) { el.style.display = "none"; el.textContent = ""; });
+      form.querySelectorAll(".input-invalid, .input-valid").forEach(function (el) { el.classList.remove("input-invalid", "input-valid"); });
       var s = document.getElementById("formSuccess");
       if (s) s.style.display = "none";
     }
@@ -507,12 +577,22 @@ var SITE_CONFIG = {
       clearErrs();
       var valid = true;
       var name = document.getElementById("name").value.trim();
-      var email = document.getElementById("email").value.trim();
+      var email = emailInput ? emailInput.value.trim() : "";
       var message = document.getElementById("message").value.trim();
 
       if (name === "") { showErr("nameError", window.ZohatecLang.t("errNameReq")); valid = false; }
-      if (email === "") { showErr("emailError", window.ZohatecLang.t("errEmailReq")); valid = false; }
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr("emailError", window.ZohatecLang.t("errEmailInv")); valid = false; }
+      if (email === "") {
+        showErr("emailError", window.ZohatecLang.t("errEmailReq"));
+        if (emailInput) { emailInput.classList.add("input-invalid"); emailInput.focus(); }
+        valid = false;
+      } else if (!isEmailValid(email)) {
+        /* Invalid address → warning + hard stop: form.submit() further down
+           is never reached, so nothing is POSTed to formsubmit.co and no
+           mail can arrive at zoha@zohatec.com. */
+        showErr("emailError", window.ZohatecLang.t("errEmailInv"));
+        if (emailInput) { emailInput.classList.add("input-invalid"); emailInput.focus(); }
+        valid = false;
+      }
       if (message === "") { showErr("messageError", window.ZohatecLang.t("errMsgReq")); valid = false; }
 
       if (!valid) return;

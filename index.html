@@ -38,10 +38,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Hind+Siliguri:wght@300;400;500;600;700&amp;family=Orbitron:wght@700;800&amp;display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261221b" />
-  <script src="assets/js/boot.js?v=20261221b"></script>
-  <script src="assets/js/language.js?v=20261221b" defer></script>
-  <script src="assets/js/main.js?v=20261221b" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=20261227a" />
+  <script src="assets/js/boot.js?v=20261227a"></script>
+  <script src="assets/js/language.js?v=20261227a" defer></script>
+  <script src="assets/js/main.js?v=20261227a" defer></script>
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-R2MYP54FC0"></script>
@@ -215,7 +215,7 @@
       <div class="container">
         <div class="hero-grid">
           <div class="hero-copy">
-            <span class="hero-line1" data-reveal data-reveal-dir="right" data-i18n="heroLine1">Your Vision . Our Expertise</span>
+            <span class="hero-line1" data-reveal data-reveal-dir="right" data-i18n="heroLine1">Your Vision : Our Expertise</span>
             <span class="hero-line2" data-reveal data-reveal-dir="right"><span id="typedLine" data-text="Build A Powerful Online Presence" data-i18n="heroLine2">Build A Powerful Online Presence</span><span class="type-caret" aria-hidden="true"></span></span>
             <p class="hero-sub" data-reveal data-reveal-dir="right" data-i18n="heroSub">Everything Your Business Needs to Thrive Online — We deliver everything your business needs to stand out, grow, and succeed online.</p>
             <div class="hero-cta" data-reveal data-reveal-dir="right">
@@ -573,7 +573,10 @@
             <span data-i18n="contactPhone">+880 1719 550 700</span>
           </a>
         </div>
-        <form id="contactForm" novalidate action="https://formsubmit.co/zoha@zohatec.com" method="POST">
+        <!-- novalidate নেই: JavaScript বন্ধ থাকলে ব্রাউজার নিজেই type=email +
+             required + pattern দিয়ে অবৈধ ইমেইল আটকে দেয়; JavaScript চালু থাকলে
+             main.js নিজের বাংলা/ইংরেজি ভ্যালিডেশন চালায়। -->
+        <form id="contactForm" action="https://formsubmit.co/zoha@zohatec.com" method="POST">
           <!-- FormSubmit backend: the inquiry is emailed to zoha@zohatec.com,
                the visitor instantly receives an automatic thank-you email
                (_autoresponse) and the browser is redirected to the localized
@@ -609,7 +612,7 @@ Team ZOHATEC"
           </div>
           <div class="form-group">
             <label for="email" data-i18n="yourEmail">Email Address</label>
-            <input type="email" id="email" name="email" required autocomplete="email" data-i18n-attr="value:formDefaultEmail" />
+            <input type="email" id="email" name="email" required autocomplete="email" pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}" data-i18n-attr="value:formDefaultEmail" />
             <div class="error-message" id="emailError"></div>
           </div>
           <div class="form-group">
