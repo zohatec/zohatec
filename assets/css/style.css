@@ -744,6 +744,67 @@ section#faq { padding-top: clamp(36px, 5vw, 56px); }
   padding: 15px; border-radius: 5px; margin-top: 20px;
   text-align: center; font-weight: 600;
 }
+/* Submit button while the AJAX send is in flight */
+.contact-btn[disabled] { opacity: .75; cursor: wait; }
+.contact-btn[disabled]:hover { background: var(--c-orange); color: #ffffff; transform: none; }
+
+/* --- Send-failure popup (contact form) ---
+   Built on the fly by main.js when the AJAX submission fails; the visitor
+   stays on the page and the typed message is preserved. */
+.mail-popup-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.66);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: mpFade .22s ease both;
+  padding: 20px;
+}
+.mail-popup-overlay.is-closing { animation: mpFadeOut .2s ease both; }
+.mail-popup {
+  position: relative; width: 100%; max-width: 430px;
+  background: var(--c-card);
+  border: 1px solid rgba(255, 107, 107, 0.35);
+  border-radius: 16px; padding: 36px 28px 28px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  animation: mpPop .24s ease both;
+}
+.mail-popup-overlay.is-closing .mail-popup { animation: mpPopOut .2s ease both; }
+.mail-popup-x {
+  position: absolute; top: 10px; right: 10px;
+  width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; border-radius: 50%;
+  color: var(--c-text); cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.mail-popup-x:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+.mail-popup-x svg { width: 20px; height: 20px; }
+.mail-popup-icon {
+  width: 62px; height: 62px; margin: 0 auto 16px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.12);
+  border: 2px solid rgba(255, 107, 107, 0.4);
+  animation: mpShake .5s ease .12s both;
+}
+.mail-popup-icon svg { width: 30px; height: 30px; }
+.mail-popup-title { color: #ffffff; font-size: 1.3rem; margin-bottom: 10px; }
+.mail-popup-text { color: var(--c-text); font-size: .98rem; line-height: 1.6; margin-bottom: 14px; }
+.mail-popup-mail {
+  display: inline-block; color: var(--c-yellow); font-weight: 700;
+  text-decoration: none; margin-bottom: 22px; font-size: 1rem;
+}
+.mail-popup-mail:hover { color: var(--c-orange); }
+.mail-popup .mail-popup-retry { width: 100%; }
+@keyframes mpFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mpFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes mpPop { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes mpPopOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(10px) scale(.97); } }
+@keyframes mpShake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-7deg); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .mail-popup-overlay, .mail-popup, .mail-popup-icon { animation: none !important; }
+}
 
 .contact-info-section { margin-top: 50px; padding-top: 30px; border-top: 2px solid var(--c-orange); }
 .contact-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }

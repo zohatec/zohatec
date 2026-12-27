@@ -3,7 +3,9 @@
    Sticky nav, 9-dot mobile menu, service strip (> scroll), hero
    slider (4 images x 2s, infinite), hero typing + zoom effects,
    scroll-reveal animation system, FAQ accordion, contact form
-   validation, scroll-to-top, toasts.
+   validation (5 layers incl. mailbox existence) + AJAX send — success
+   goes to the localized thanks page, failure shows a bilingual popup
+   —, scroll-to-top, toasts.
 
    SITE CONFIGURATION — edit the values below to customize your
    contact details, WhatsApp number and social links.
@@ -16,6 +18,23 @@ var SITE_CONFIG = {
   whatsappNumber: "8801719550700",
   email: "zoha@zohatec.com",
   emailSubject: "Website inquiry — Free consultation request",
+
+  /* OPTIONAL mailbox-level email existence check (layer 4 of the form).
+     With a key set below, the visitor's FULL address is verified against
+     the provider before any mail is sent to zoha@zohatec.com — an address
+     that was never created cannot pass. Both providers are CORS-enabled
+     and work straight from the browser:
+       • Emailable   → https://app.emailable.com/signup   (250 free checks)
+       • AbstractAPI → https://www.abstractapi.com/email-verification-validation-api
+                       (100 free checks)
+     How to activate: create a free account, copy the API key, paste it
+     below (emailVerifyApiKey: "your-key"), upload main.js → done.
+     With the key EMPTY (default) the form still hard-blocks every address
+     whose DOMAIN cannot receive mail — the free DNS/MX check (layer 5,
+     unlimited, no signup). */
+  emailVerifyProvider: "emailable",   /* "emailable" or "abstractapi" */
+  emailVerifyApiKey: "",              /* paste your API key here, e.g. "a1b2c3..." */
+
   slideInterval: 2000, /* each hero image stays 2 seconds */
   social: {
     facebook: "https://www.facebook.com/zohatec",
@@ -526,15 +545,19 @@ var SITE_CONFIG = {
       return true;
     }
 
-    /* ================= Email validation — 4 layers =================
-       1. Strict format check       — instant, on every keystroke
-       2. Popular-domain typos      — instant "Did you mean …?" warning
-       3. Disposable/temp addresses — instant block
-       4. DNS (MX) check via dns.google — the domain must really be able to
+    /* ================= Email validation — 5 layers =================
+       1. Strict format check        — instant, on every keystroke
+       2. Popular-domain typos       — instant "Did you mean …?" warning
+       3. Disposable/temp addresses  — instant block
+       4. Mailbox existence check    — when an API key is set in SITE_CONFIG
+          (Emailable / AbstractAPI), the FULL address is verified by the
+          provider — an address nobody ever created is rejected. No key →
+          this layer is skipped (saves the free credit pool).
+       5. DNS (MX) check via dns.google — the domain must really be able to
           RECEIVE mail, otherwise the message could never arrive at
-          zoha@zohatec.com. If the DNS service is unreachable we trust the
-          format check instead, so a real visitor is never blocked by a
-          network hiccup. */
+          zoha@zohatec.com. Without an API key THIS is the existence check.
+          If the DNS service is unreachable we trust the format check
+          instead, so a real visitor is never blocked by a network hiccup. */
     var emailInput = document.getElementById("email");
     var emailErrEl = document.getElementById("emailError");
     var emailTimer = 0;
@@ -547,7 +570,12 @@ var SITE_CONFIG = {
       errEmailInv: "Please enter a valid email address — e.g. name@example.com",
       errEmailDns: "This email domain can't receive mail — please check the address (e.g. name@gmail.com)",
       errEmailDisposable: "Temporary or disposable email addresses are not allowed — please use your real email address",
-      errEmailSuggest: "Did you mean {s}?"
+      errEmailSuggest: "Did you mean {s}?",
+      errEmailNotExist: "This email address doesn't exist — please use a working email you can actually check",
+      btnSending: "Sending…",
+      popFailTitle: "Message Not Sent",
+      popFailText: "Sorry — your message could not be sent just now. Please check your internet connection and try again, or email us directly:",
+      popFailRetry: "Try Again"
     };
     function tr(key) {
       var v = window.ZohatecLang ? window.ZohatecLang.t(key) : "";
@@ -612,6 +640,74 @@ var SITE_CONFIG = {
       }).catch(function () { return "unknown"; });
     }
 
+    /* Layer 4 — mailbox existence (optional API). "valid" / "invalid" /
+       "unknown"; any provider or network failure is "unknown" so a real
+       visitor is never blocked by an outage. Results are cached per full
+       address to protect the free credit pool ("unknown" is not cached →
+       it retries on the next submit). */
+    function mailboxVerdict(email) {
+      var key = (SITE_CONFIG.emailVerifyApiKey || "").trim();
+      if (!key) return Promise.resolve("unknown");
+      var prov = (SITE_CONFIG.emailVerifyProvider || "emailable").toLowerCase();
+      var url;
+      if (prov === "abstractapi") {
+        url = "https://emailvalidation.abstractapi.com/v1/?api_key=" + encodeURIComponent(key) +
+              "&email=" + encodeURIComponent(email);
+      } else { /* emailable (default) */
+        url = "https://api.emailable.com/v1/verify?api_key=" + encodeURIComponent(key) +
+              "&email=" + encodeURIComponent(email);
+      }
+      return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+        var v = prov === "abstractapi"
+          ? (j && j.deliverability ? String(j.deliverability).toLowerCase() : "")
+          : (j && j.state ? String(j.state).toLowerCase() : "");
+        if (v === "undeliverable") return "invalid";
+        if (v === "deliverable") return "valid";
+        return "unknown";   /* risky / catch-all / anything unexpected */
+      }).catch(function () { return "unknown"; });
+    }
+    function withVerdictTimeout(promise, ms) {
+      return new Promise(function (resolve) {
+        var settled = false;
+        var timer = setTimeout(function () { if (!settled) { settled = true; resolve("unknown"); } }, ms);
+        promise.then(function (v) {
+          if (!settled) { settled = true; clearTimeout(timer); resolve(v); }
+        }, function () {
+          if (!settled) { settled = true; clearTimeout(timer); resolve("unknown"); }
+        });
+      });
+    }
+    var mailboxCache = {};   /* email → "valid" | "invalid" */
+    function mailboxExists(email) {
+      if (mailboxCache[email]) return Promise.resolve(mailboxCache[email]);
+      return withVerdictTimeout(mailboxVerdict(email), 9000).then(function (v) {
+        if (v === "valid" || v === "invalid") mailboxCache[email] = v;
+        return v;
+      });
+    }
+    /* Final deliverability verdict for one full address.
+       allowMailbox=false (live typing) never calls the paid API — only the
+       free DNS check runs while the visitor types; the mailbox check runs
+       on blur and at submit time. */
+    function deliverabilityVerdict(email, allowMailbox) {
+      if ((SITE_CONFIG.emailVerifyApiKey || "").trim() && allowMailbox !== false) {
+        return mailboxExists(email);
+      }
+      var dom = email.slice(email.lastIndexOf("@") + 1).toLowerCase();
+      return withVerdictTimeout(
+        domainCanReceiveMail(dom).then(function (r) {
+          return r === false ? "invalid" : "valid";
+        }),
+        4500
+      );
+    }
+    /* Which warning to show when an address is proven non-existent:
+       the mailbox-level message when the verification API is active,
+       otherwise the domain/DNS message. */
+    function existMsgKey() {
+      return (SITE_CONFIG.emailVerifyApiKey || "").trim() ? "errEmailNotExist" : "errEmailDns";
+    }
+
     function emailFault(v) {
       if (!isEmailValid(v)) return { key: "errEmailInv" };
       return quickDomainFault(v);
@@ -636,7 +732,7 @@ var SITE_CONFIG = {
         emailErrEl.textContent = "";
       }
     }
-    function liveEmailCheck() {
+    function liveEmailCheck(allowMailbox) {
       if (!emailInput) return;
       var v = emailInput.value.trim();
       emailSeq++;
@@ -644,21 +740,23 @@ var SITE_CONFIG = {
       if (v === "") { setEmailState(""); return; }
       var fault = emailFault(v);
       if (fault) { setEmailState("bad", faultMessage(fault)); return; }
-      setEmailState(""); /* format OK — green only after the DNS check */
-      var domain = v.slice(v.lastIndexOf("@") + 1).toLowerCase();
-      domainCanReceiveMail(domain).then(function (res) {
+      setEmailState(""); /* format OK — green only after the existence check */
+      deliverabilityVerdict(v, allowMailbox).then(function (verdict) {
         if (seq !== emailSeq) return;              /* newer keystroke won */
         if (!emailInput || emailInput.value.trim() !== v) return;
-        if (res === false) setEmailState("bad", tr("errEmailDns"));
-        else setEmailState("ok");                  /* true or "unknown" */
+        if (verdict === "invalid") {
+          setEmailState("bad", tr(existMsgKey()));
+        } else {
+          setEmailState("ok");                     /* "valid" or "unknown" */
+        }
       });
     }
     if (emailInput) {
       emailInput.addEventListener("input", function () {
         clearTimeout(emailTimer);
-        emailTimer = setTimeout(liveEmailCheck, 350);
+        emailTimer = setTimeout(function () { liveEmailCheck(false); }, 350);
       });
-      emailInput.addEventListener("blur", liveEmailCheck);
+      emailInput.addEventListener("blur", function () { liveEmailCheck(true); });
     }
 
     function showErr(id, msg) {
@@ -700,52 +798,136 @@ var SITE_CONFIG = {
 
       if (!valid) return;
 
-      /* Native POST to formsubmit.co → the inquiry lands in the ZOHATEC
-         mailbox (zoha@zohatec.com), the visitor instantly receives the
-         localized thank-you email (_autoresponse) and the browser is
-         redirected to the localized thanks page (_next).
-         form.submit() sends natively and skips this listener, so the
-         page navigates away right after the click.
-         One final DNS gate before sending: a domain that cannot receive
-         mail (no MX / A record) stops here with a warning. If the DNS
-         service itself is unreachable the send proceeds anyway — a network
-         hiccup must never stop a real visitor. */
+      /* ---------- SEND (AJAX) ----------
+         Success → the browser is redirected to the localized thanks page
+         (the same _next as before; language.js keeps it language-correct).
+         Failure → NO navigation to any other page: a bilingual popup opens
+         over the form, the typed message is preserved and the visitor can
+         simply tap Try Again.
+         One final deliverability gate before sending: only a PROVEN
+         invalid address stops the send. "unknown" (verification API or DNS
+         unreachable) never blocks a real visitor — an infrastructure
+         hiccup must not cost an inquiry. */
       var sendBtn = form.querySelector(".contact-btn");
-      var finishSend = function () {
-        /* The hidden FormSubmit fields always follow the ACTIVE language:
-           language.js keeps them in sync on every Eng ↔ বাংলা switch, and
-           we re-read them from the dictionary here at submit time in case
-           the visitor switched language after page load. */
-        if (window.ZohatecLang) {
-          var setFs = function (name, key) {
-            var el = form.querySelector('[name="' + name + '"]');
-            if (el) el.setAttribute("value", window.ZohatecLang.t(key));
-          };
-          setFs("_subject", "fsSubject");
-          setFs("_autoresponse", "fsAuto");
-          setFs("_next", "fsNext");
-        }
-        form.submit();
+      var btnLabel = sendBtn ? sendBtn.textContent : "";
+      var setSending = function (on) {
+        if (!sendBtn) return;
+        sendBtn.disabled = on;
+        sendBtn.classList.toggle("is-busy", on);
+        sendBtn.textContent = on ? tr("btnSending") : btnLabel;
       };
-      if (sendBtn) { sendBtn.disabled = true; sendBtn.style.opacity = "0.75"; }
-      var domGate = email.slice(email.lastIndexOf("@") + 1).toLowerCase();
-      var settled = false;
-      var gateTimer = setTimeout(function () {
-        if (!settled) { settled = true; finishSend(); } /* DNS too slow → send */
-      }, 4000);
-      domainCanReceiveMail(domGate).then(function (res) {
-        if (settled) return;
-        settled = true;
-        clearTimeout(gateTimer);
-        if (res === false) {
-          showErr("emailError", tr("errEmailDns"));
+
+      setSending(true);
+      deliverabilityVerdict(email, true).then(function (verdict) {
+        if (verdict === "invalid") {
+          setSending(false);
+          showErr("emailError", tr(existMsgKey()));
           if (emailInput) { emailInput.classList.add("input-invalid"); emailInput.focus(); }
-          if (sendBtn) { sendBtn.disabled = false; sendBtn.style.opacity = ""; }
-        } else {
-          finishSend();
+          return;
         }
+        /* One automatic retry: a dropped response or a momentary network
+           blip must not cost an inquiry. If the retry fails too, the
+           visitor sees the popup (stays on the page, message preserved). */
+        var attempt = function (retriesLeft) {
+          sendViaAjax().then(function () {
+            /* SUCCESS → localized thanks page */
+            var next = form.querySelector('[name="_next"]');
+            window.location.href = (next && next.value) ||
+              (window.ZohatecLang && window.ZohatecLang.currentLang() === "bn"
+                ? "/bn/thanks.html" : "/thanks.html");
+          }).catch(function () {
+            if (retriesLeft > 0) { attempt(retriesLeft - 1); return; }
+            /* FAILURE → popup, stay on the page */
+            setSending(false);
+            showSendFailPopup();
+          });
+        };
+        attempt(1);
       });
     });
+
+    /* AJAX POST to FormSubmit (https://formsubmit.co/ajax/zoha@zohatec.com).
+       {success:"true"} = the inquiry is accepted for delivery to the ZOHATEC
+       mailbox and the visitor's localized thank-you email (_autoresponse)
+       is on its way. Resolves ONLY on success; rejects on everything else
+       (network down, service unavailable, non-JSON, success:"false"). */
+    function sendViaAjax() {
+      /* The hidden FormSubmit fields always follow the ACTIVE language:
+         language.js keeps them in sync on every Eng ↔ বাংলা switch, and
+         we re-read them from the dictionary here at submit time in case
+         the visitor switched language after page load. */
+      if (window.ZohatecLang) {
+        var setFs = function (name, key) {
+          var el = form.querySelector('[name="' + name + '"]');
+          if (el) el.setAttribute("value", window.ZohatecLang.t(key));
+        };
+        setFs("_subject", "fsSubject");
+        setFs("_autoresponse", "fsAuto");
+        setFs("_next", "fsNext");
+      }
+      var action = form.getAttribute("action") || "https://formsubmit.co/zoha@zohatec.com";
+      var ajaxUrl = action.replace("formsubmit.co/", "formsubmit.co/ajax/");
+      /* IMPORTANT: send multipart FormData WITHOUT setting Content-Type.
+         A JSON body would trigger a CORS preflight (OPTIONS) and FormSubmit's
+         Cloudflare answers preflights with 403 — the send would always fail.
+         multipart/form-data is a CORS-safelisted content type, so the request
+         goes out directly (exactly like the native form POST did). */
+      var body = new FormData(form);
+      return fetch(ajaxUrl, {
+        method: "POST",
+        headers: { "Accept": "application/json" },
+        body: body
+      }).then(function (resp) {
+        return resp.json().catch(function () { return {}; }).then(function (data) {
+          if (!resp.ok || String(data && data.success) !== "true") {
+            throw new Error((data && data.message) || "send-failed");
+          }
+        });
+      });
+    }
+
+    /* Send-failure popup — bilingual, built on the fly (no HTML change
+       needed on any page). Explains that nothing was sent, offers the
+       direct email fallback and a Try Again button. Closes via the ×,
+       the backdrop, Escape or Try Again. */
+    function showSendFailPopup() {
+      if (document.querySelector(".mail-popup-overlay")) return;
+      var ov = document.createElement("div");
+      ov.className = "mail-popup-overlay";
+      ov.setAttribute("role", "dialog");
+      ov.setAttribute("aria-modal", "true");
+      ov.setAttribute("aria-labelledby", "mailPopTitle");
+      var card = document.createElement("div");
+      card.className = "mail-popup";
+      card.innerHTML =
+        '<button type="button" class="mail-popup-x" aria-label="Close">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
+        '</button>' +
+        '<div class="mail-popup-icon">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>' +
+        '</div>' +
+        '<h3 id="mailPopTitle" class="mail-popup-title"></h3>' +
+        '<p class="mail-popup-text"></p>' +
+        '<a class="mail-popup-mail" href="mailto:zoha@zohatec.com">zoha@zohatec.com</a>' +
+        '<button type="button" class="contact-btn mail-popup-retry"></button>';
+      ov.appendChild(card);
+      card.querySelector(".mail-popup-title").textContent = tr("popFailTitle");
+      card.querySelector(".mail-popup-text").textContent = tr("popFailText");
+      card.querySelector(".mail-popup-retry").textContent = tr("popFailRetry");
+      document.body.appendChild(ov);
+      var onKey = function (ev) { if (ev.key === "Escape") close(); };
+      var close = function () {
+        document.removeEventListener("keydown", onKey);
+        ov.classList.add("is-closing");
+        setTimeout(function () { ov.remove(); }, 200);
+      };
+      ov.querySelector(".mail-popup-x").addEventListener("click", close);
+      ov.querySelector(".mail-popup-retry").addEventListener("click", close);
+      ov.addEventListener("click", function (ev) { if (ev.target === ov) close(); });
+      document.addEventListener("keydown", onKey);
+      var retry = card.querySelector(".mail-popup-retry");
+      if (retry) setTimeout(function () { retry.focus(); }, 80);
+    }
   }
 
   /* ================= 10. WhatsApp + social links ================= */

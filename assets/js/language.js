@@ -47,7 +47,7 @@ var I18N = {
   svcVdoTitle: { en: "VDO Editing", bn: "ভিডিও এডিটিং" },
 
   /* ---------- Hero ---------- */
-  heroLine1: { en: "Your Vision : Our Expertise", bn: "আপনার ভিশন : আমাদের দক্ষতা" },
+  heroLine1: { en: "Your Vision. Our Expertise", bn: "আপনার ভিশন, আমাদের দক্ষতা" },
   heroLine2: { en: "Build A Powerful Online Presence", bn: "গড়ে তুলুন শক্তিশালী অনলাইন উপস্থিতি" },
   heroSub: {
     en: "Everything Your Business Needs to Thrive Online — We deliver everything your business needs to stand out, grow, and succeed online.",
@@ -253,6 +253,14 @@ var I18N = {
   errEmailDns: { en: "This email domain can't receive mail — please check the address (e.g. name@gmail.com)", bn: "এই ঠিকানায় মেইল পৌঁছাতে পারবে না — ঠিকানাটি আরেকবার দেখুন (যেমন: name@gmail.com)" },
   errEmailDisposable: { en: "Temporary or disposable email addresses are not allowed — please use your real email address", bn: "সাময়িক বা অস্থায়ী ইমেইল ঠিকানা চলবে না — আপনার প্রকৃত ইমেইল ঠিকানা ব্যবহার করুন" },
   errEmailSuggest: { en: "Did you mean {s}?", bn: "আপনি কি {s} লিখতে চেয়েছিলেন?" },
+  errEmailNotExist: { en: "This email address doesn't exist — please use a working email you can actually check", bn: "এই ইমেইল ঠিকানাটি আসলে তৈরিই নেই — অনুগ্রহ করে এমন ইমেইল দিন যেটি সত্যিই চালু আছে" },
+  btnSending: { en: "Sending…", bn: "পাঠানো হচ্ছে…" },
+  popFailTitle: { en: "Message Not Sent", bn: "বার্তা পাঠানো যায়নি" },
+  popFailText: {
+    en: "Sorry — your message could not be sent just now. Please check your internet connection and try again, or email us directly:",
+    bn: "দুঃখিত! এই মুহূর্তে আপনার বার্তা পাঠানো যায়নি। ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন, অথবা সরাসরি ইমেইল করুন:"
+  },
+  popFailRetry: { en: "Try Again", bn: "আবার চেষ্টা করুন" },
   errMsgReq: { en: "Message cannot be empty", bn: "বার্তা খালি রাখা যাবে না" },
   officeTitle: { en: "Our Office", bn: "আমাদের অফিস" },
   officeAddress: {
