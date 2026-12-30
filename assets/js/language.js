@@ -48,7 +48,7 @@ var I18N = {
 
   /* ---------- Hero ---------- */
   heroLine1: { en: "Your Vision : Our Expertise", bn: "আপনার ভিশন : আমাদের দক্ষতা" },
-  heroLine2: { en: "Build A Powerful Online Presence", bn: "গড়ে তুলুন শক্তিশালী অনলাইন উপস্থিতি" },
+  heroLine2: { en: "Build a Powerful Online Presence", bn: "গড়ে তুলুন শক্তিশালী অনলাইন উপস্থিতি" },
   heroSub: {
     en: "Everything Your Business Needs to Thrive Online — We deliver everything your business needs to stand out, grow, and succeed online.",
     bn: "অনলাইনে সফল হতে আপনার ব্যবসার যা যা প্রয়োজন — আপনার ব্যবসাকে আলাদা করে তুলতে, বাড়াতে ও সফল করতে যা যা প্রয়োজন, সবকিছুই আমরা ডেলিভার করি।"
