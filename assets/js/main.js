@@ -3,9 +3,12 @@
    Sticky nav, 9-dot mobile menu, service strip (> scroll), hero
    slider (4 images x 2s, infinite), hero typing + zoom effects,
    scroll-reveal animation system, FAQ accordion, contact form
-   validation (5 layers incl. mailbox existence) + AJAX send — success
-   goes to the localized thanks page, failure shows a bilingual popup
-   —, scroll-to-top, toasts.
+   validation (5 layers incl. mailbox existence) + native POST to
+   FormSubmit — FormSubmit's reCAPTCHA page verifies the visitor and
+   sends the _autoresponse thank-you email to the visitor's own inbox
+   (their feature never fires on AJAX submissions — that was the
+   "no confirmation email" bug); invalid addresses show a bilingual
+   popup —, scroll-to-top, toasts.
 
    SITE CONFIGURATION — edit the values below to customize your
    contact details, WhatsApp number and social links.
@@ -583,8 +586,6 @@ var SITE_CONFIG = {
       errEmailNotExist: "This email address doesn't exist — please use a working email you can actually check",
       btnSending: "Sending…",
       popFailTitle: "Message Not Sent",
-      popFailText: "Sorry — your message could not be sent just now. Please check your internet connection and try again, or email us directly:",
-      popFailRetry: "Try Again",
       popBadEmailText: "The email address you entered looks wrong or doesn't exist, so nothing was sent. Please correct your email address and try again.",
       popBadEmailBtn: "Fix & Try Again"
     };
@@ -780,17 +781,16 @@ var SITE_CONFIG = {
       var s = document.getElementById("formSuccess");
       if (s) s.style.display = "none";
     }
-    /* ---------- SEND (AJAX) helpers (form scope — shared by the submit
-       handler AND the failure popup's Try Again button) ----------
-       Success → the browser is redirected to the localized thanks page
-       (the same _next as before; language.js keeps it language-correct).
-       Failure → NO navigation to any other page: a bilingual popup opens
-       over the form, the typed message is preserved and the visitor can
-       simply tap Try Again.
-       One final deliverability gate before sending: only a PROVEN invalid
-       address stops the send. "unknown" (verification API or DNS
-       unreachable) never blocks a real visitor — an infrastructure hiccup
-       must not cost an inquiry. */
+    /* ---------- SEND helpers (form scope) ----------
+       The form is submitted NATIVELY (no AJAX). FormSubmit only delivers
+       the visitor's _autoresponse thank-you email on standard form POSTs
+       with reCAPTCHA ENABLED — their docs: "autoresponse won't work with
+       forms that are disabled reCAPTCHA and forms that are submitting
+       through AJAX." The old AJAX path did deliver the inquiry to
+       zoha@zohatec.com, but the visitor's confirmation email never went
+       out — exactly the bug this switch fixes.
+       Flow: our 5-layer validation → deliverability gate → form.submit()
+       → FormSubmit's reCAPTCHA page → _next (localized thanks page). */
     var sendBtn = form.querySelector(".contact-btn");
     /* Turn the submit button busy / idle. The resting label is captured at
        the moment of going busy, so a mid-flow Eng ↔ বাংলা language switch
@@ -809,24 +809,19 @@ var SITE_CONFIG = {
       }
     };
 
-    /* One automatic retry: a dropped response or a momentary network blip
-       must not cost an inquiry. If the retry fails too, the visitor sees
-       the popup (stays on the page, message preserved). `attempt` lives in
-       THIS scope so the popup's Try Again button can really re-send without
-       reloading or leaving the page. */
-    var attempt = function (retriesLeft) {
-      sendViaAjax().then(function () {
-        /* SUCCESS → localized thanks page */
-        var next = form.querySelector('[name="_next"]');
-        window.location.href = (next && next.value) ||
-          (window.ZohatecLang && window.ZohatecLang.currentLang() === "bn"
-            ? "/bn/thanks.html" : "/thanks.html");
-      }).catch(function () {
-        if (retriesLeft > 0) { attempt(retriesLeft - 1); return; }
-        /* FAILURE → popup, stay on the page */
-        setSending(false);
-        showSendFailPopup("network");
-      });
+    /* The hidden FormSubmit fields always follow the ACTIVE language:
+       language.js keeps them in sync on every Eng ↔ বাংলা switch, and we
+       re-read them from the dictionary right before submitting, in case
+       the visitor switched language after page load. */
+    var syncHiddenFields = function () {
+      if (!window.ZohatecLang) return;
+      var setFs = function (name, key) {
+        var el = form.querySelector('[name="' + name + '"]');
+        if (el) el.setAttribute("value", window.ZohatecLang.t(key));
+      };
+      setFs("_subject", "fsSubject");
+      setFs("_autoresponse", "fsAuto");
+      setFs("_next", "fsNext");
     };
 
     form.addEventListener("submit", function (e) {
@@ -854,19 +849,14 @@ var SITE_CONFIG = {
           valid = false;
           /* Wrong address = the message will NOT be sent → the user sees the
              "Message Not Sent" popup, not just the small field warning. */
-          showSendFailPopup("email");
+          showSendFailPopup();
         }
       }
       if (message === "") { showErr("messageError", window.ZohatecLang.t("errMsgReq")); valid = false; }
 
       if (!valid) return;
 
-      /* ---------- SEND (AJAX) ----------
-         Success → the browser is redirected to the localized thanks page
-         (the same _next as before; language.js keeps it language-correct).
-         Failure → NO navigation to any other page: a bilingual popup opens
-         over the form, the typed message is preserved and the visitor can
-         simply tap Try Again.
+      /* ---------- SEND (native POST) ----------
          One final deliverability gate before sending: only a PROVEN
          invalid address stops the send. "unknown" (verification API or DNS
          unreachable) never blocks a real visitor — an infrastructure
@@ -880,78 +870,33 @@ var SITE_CONFIG = {
           setSending(false);
           showErr("emailError", tr(existMsgKey()));
           if (emailInput) { emailInput.classList.add("input-invalid"); emailInput.focus(); }
-          showSendFailPopup("email");
+          showSendFailPopup();
           return;
         }
-        attempt(1);
+        /* Native POST → FormSubmit → reCAPTCHA page → localized thanks page
+           (_next). After the visitor solves the captcha, FormSubmit emails
+           the inquiry to zoha@zohatec.com AND the _autoresponse thank-you
+           email to the visitor's own inbox. */
+        syncHiddenFields();
+        form.submit();
       });
     });
 
-    /* AJAX POST to FormSubmit (https://formsubmit.co/ajax/zoha@zohatec.com).
-       {success:"true"} = the inquiry is accepted for delivery to the ZOHATEC
-       mailbox and the visitor's localized thank-you email (_autoresponse)
-       is on its way. Resolves ONLY on success; rejects on everything else
-       (network down, service unavailable, non-JSON, success:"false"). */
-    function sendViaAjax() {
-      /* The hidden FormSubmit fields always follow the ACTIVE language:
-         language.js keeps them in sync on every Eng ↔ বাংলা switch, and
-         we re-read them from the dictionary here at submit time in case
-         the visitor switched language after page load. */
-      if (window.ZohatecLang) {
-        var setFs = function (name, key) {
-          var el = form.querySelector('[name="' + name + '"]');
-          if (el) el.setAttribute("value", window.ZohatecLang.t(key));
-        };
-        setFs("_subject", "fsSubject");
-        setFs("_autoresponse", "fsAuto");
-        setFs("_next", "fsNext");
-      }
-      var action = form.getAttribute("action") || "https://formsubmit.co/zoha@zohatec.com";
-      var ajaxUrl = action.replace("formsubmit.co/", "formsubmit.co/ajax/");
-      /* IMPORTANT: send multipart FormData WITHOUT setting Content-Type.
-         A JSON body would trigger a CORS preflight (OPTIONS) and FormSubmit's
-         Cloudflare answers preflights with 403 — the send would always fail.
-         multipart/form-data is a CORS-safelisted content type, so the request
-         goes out directly (exactly like the native form POST did). */
-      var body = new FormData(form);
-      return fetch(ajaxUrl, {
-        method: "POST",
-        headers: { "Accept": "application/json" },
-        body: body
-      }).then(function (resp) {
-        return resp.json().catch(function () { return {}; }).then(function (data) {
-          if (!resp.ok || String(data && data.success) !== "true") {
-            throw new Error((data && data.message) || "send-failed");
-          }
-        });
-      });
-    }
-
     /* Send-failure popup — bilingual, built on the fly (no HTML change
-       needed on any page). Two variants:
-       • "email"   — the address was rejected (wrong / never created / its
-                     domain cannot receive mail). Nothing was sent. The
-                     visitor is asked to correct the address; Try Again
-                     closes the popup and focuses the email field.
-       • "network" — the verification passed but the send itself failed
-                     (connection, FormSubmit outage). The visitor can tap
-                     Try Again to re-send immediately, or use the direct
-                     email fallback. Both keep the visitor ON the page and
-                     preserve the typed message. */
-    function showSendFailPopup(variant) {
+       needed on any page). Shown when the email address is REJECTED before
+       anything is sent (wrong / never created / its domain cannot receive
+       mail). Nothing was posted, the typed message is preserved and the
+       visitor stays on the page; "Fix & Try Again" closes the popup and
+       puts the cursor straight into the wrong address. */
+    function showSendFailPopup() {
       var existing = document.querySelector(".mail-popup-overlay");
       if (existing) {
         /* A popup that is mid-fade-out (is-closing) is already leaving the
            screen — yank it out right away so a NEW failure can show its
-           popup instantly. This happens when the popup's Try Again re-send
-           fails within the 200 ms close animation: without this, the new
-           popup would be silently swallowed and the visitor would think
-           everything is fine while nothing was sent. A fully open popup
-           still wins — never stack two popups. */
+           popup instantly. A fully open popup still wins — never stack two. */
         if (existing.classList.contains("is-closing")) existing.remove();
         else return;
       }
-      var isEmail = variant === "email";
       var ov = document.createElement("div");
       ov.className = "mail-popup-overlay";
       ov.setAttribute("role", "dialog");
@@ -968,12 +913,11 @@ var SITE_CONFIG = {
         '</div>' +
         '<h3 id="mailPopTitle" class="mail-popup-title"></h3>' +
         '<p class="mail-popup-text"></p>' +
-        (isEmail ? '' : '<a class="mail-popup-mail" href="mailto:zoha@zohatec.com">zoha@zohatec.com</a>') +
         '<button type="button" class="contact-btn mail-popup-retry"></button>';
       ov.appendChild(card);
       card.querySelector(".mail-popup-title").textContent = tr("popFailTitle");
-      card.querySelector(".mail-popup-text").textContent = tr(isEmail ? "popBadEmailText" : "popFailText");
-      card.querySelector(".mail-popup-retry").textContent = tr(isEmail ? "popBadEmailBtn" : "popFailRetry");
+      card.querySelector(".mail-popup-text").textContent = tr("popBadEmailText");
+      card.querySelector(".mail-popup-retry").textContent = tr("popBadEmailBtn");
       document.body.appendChild(ov);
       var onKey = function (ev) { if (ev.key === "Escape") close(); };
       var close = function () {
@@ -984,17 +928,9 @@ var SITE_CONFIG = {
       ov.querySelector(".mail-popup-x").addEventListener("click", close);
       ov.querySelector(".mail-popup-retry").addEventListener("click", function () {
         close();
-        if (isEmail) {
-          /* Put the cursor straight into the wrong address so the visitor
-             can fix it without hunting for the field. */
-          if (emailInput) {
-            emailInput.focus();
-            emailInput.select && emailInput.select();
-          }
-        } else {
-          /* Real re-send: the popup's Try Again repeats the AJAX send. */
-          setSending(true);
-          attempt(1);
+        if (emailInput) {
+          emailInput.focus();
+          emailInput.select && emailInput.select();
         }
       });
       ov.addEventListener("click", function (ev) { if (ev.target === ov) close(); });

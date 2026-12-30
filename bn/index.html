@@ -663,14 +663,19 @@
              required + pattern দিয়ে অবৈধ ইমেইল আটকে দেয়; JavaScript চালু থাকলে
              main.js নিজের বাংলা/ইংরেজি ভ্যালিডেশন চালায়। -->
         <form id="contactForm" action="https://formsubmit.co/zoha@zohatec.com" method="POST">
-          <!-- FormSubmit ব্যাকএন্ড: ফর্মের বার্তা zoha@zohatec.com ইনবক্সে যায়,
-               ভিজিটর সাথে সাথেই একটি স্বয়ংক্রিয় ধন্যবাদ ইমেইল পায় (_autoresponse)
-               এবং ব্রাউজার বাংলা thanks পেজে নিয়ে যায় (_next)। নিচের তিনটি
-               hidden ভ্যালু সক্রিয় ভাষা অনুযায়ী language.js থেকে বদলায়
+          <!-- FormSubmit ব্যাকএন্ড (স্ট্যান্ডার্ড form POST — ইচ্ছাকৃতভাবে AJAX নয়):
+               আমাদের নিজের ভ্যালিডেশনের পর ব্রাউজার ফর্মটি নেটিভ পদ্ধতিতে পাঠায়,
+               FormSubmit-এর reCAPTCHA পেজ ভিজিটরকে যাচাই করে, বার্তাটি
+               zoha@zohatec.com ইনবক্সে যায় এবং _autoresponse ধন্যবাদ ইমেইলটি
+               ভিজিটরের নিজের ইনবক্সে পৌঁছে যায়, এরপর বাংলা thanks পেজে নিয়ে
+               যায় (_next)। FormSubmit শুধুমাত্র reCAPTCHA চালু থাকা স্ট্যান্ডার্ড
+               POST-এ অটো-রিপ্লাই পাঠায় — তাদের ডকুমেন্টেশন: "autoresponse
+               won't work with forms that are disabled reCAPTCHA and forms
+               that are submitting through AJAX." নিচের hidden ভ্যালুগুলো
+               সক্রিয় ভাষা অনুযায়ী language.js থেকে বদলায়
                (fsSubject / fsAuto / fsNext)। -->
           <input type="hidden" name="_subject" value="ZOHATEC ওয়েবসাইটে নতুন বার্তা (বাংলা)" data-i18n-attr="value:fsSubject" />
           <input type="hidden" name="_template" value="table" />
-          <input type="hidden" name="_captcha" value="false" />
           <input type="hidden" name="_autoresponse"
             value="প্রিয় অতিথি,
 

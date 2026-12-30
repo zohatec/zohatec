@@ -577,15 +577,20 @@
              required + pattern দিয়ে অবৈধ ইমেইল আটকে দেয়; JavaScript চালু থাকলে
              main.js নিজের বাংলা/ইংরেজি ভ্যালিডেশন চালায়। -->
         <form id="contactForm" action="https://formsubmit.co/zoha@zohatec.com" method="POST">
-          <!-- FormSubmit backend: the inquiry is emailed to zoha@zohatec.com,
-               the visitor instantly receives an automatic thank-you email
-               (_autoresponse) and the browser is redirected to the localized
-               thanks page (_next). The three hidden values below follow the
-               active language — they are re-synced by language.js (fsSubject /
-               fsAuto / fsNext) whenever the visitor switches Eng ↔ বাংলা. -->
+          <!-- FormSubmit backend (STANDARD form POST — deliberately NOT AJAX):
+               after our own validation the browser posts the form natively,
+               FormSubmit's reCAPTCHA page verifies the visitor, emails the
+               inquiry to zoha@zohatec.com AND sends the _autoresponse
+               thank-you email to the VISITOR's inbox, then redirects to the
+               localized thanks page (_next). FormSubmit only delivers the
+               auto-response on standard POSTs with reCAPTCHA enabled — their
+               docs: "autoresponse won't work with forms that are disabled
+               reCAPTCHA and forms that are submitting through AJAX."
+               The hidden values below follow the active language — they are
+               re-synced by language.js (fsSubject / fsAuto / fsNext) whenever
+               the visitor switches Eng ↔ বাংলা. -->
           <input type="hidden" name="_subject" value="New Website Inquiry — ZOHATEC (English)" data-i18n-attr="value:fsSubject" />
           <input type="hidden" name="_template" value="table" />
-          <input type="hidden" name="_captcha" value="false" />
           <input type="hidden" name="_autoresponse"
             value="Dear visitor,
 
