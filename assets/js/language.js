@@ -47,7 +47,7 @@ var I18N = {
   svcVdoTitle: { en: "VDO Editing", bn: "ভিডিও এডিটিং" },
 
   /* ---------- Hero ---------- */
-  heroLine1: { en: "Your Vision . Our Expertise", bn: "আপনার ভিশন, আমাদের দক্ষতা" },
+  heroLine1: { en: "Your Vision . Our Expertise", bn: "আপনার ভিশন . আমাদের দক্ষতা" },
   heroLine2: { en: "Build A Powerful Online Presence", bn: "গড়ে তুলুন শক্তিশালী অনলাইন উপস্থিতি" },
   heroSub: {
     en: "Everything Your Business Needs to Thrive Online — We deliver everything your business needs to stand out, grow, and succeed online.",
