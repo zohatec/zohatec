@@ -389,7 +389,16 @@ var SITE_CONFIG = {
       }
       restartGlaze();
     }
+    /* Caption text follows the ACTIVE language from the very first paint —
+       without this it showed English for the first slide interval (2 s) on
+       the Bengali pages. */
     if (caption) {
+      if (window.ZohatecLang) {
+        caption.textContent = window.ZohatecLang.t(capKeys[slideIdx % capKeys.length]);
+        window.ZohatecLang.onLangChange(function () {
+          caption.textContent = window.ZohatecLang.t(capKeys[slideIdx % capKeys.length]);
+        });
+      }
       caption.classList.add("clock-in");   /* first entrance on page load */
     }
     restartGlaze();
@@ -1012,88 +1021,7 @@ var SITE_CONFIG = {
     }
   });
 
-  /* ================= 11. Our Work grid — 6 projects per page, auto pagination =================
-     The grid shows every .work-item that exists in the HTML; the pager below it
-     is built from the real count, so whenever new project cards are added later
-     (copy-paste a card) the extra pages appear automatically — 6 items per page. */
-  (function initWorkPagination() {
-    var grid = document.getElementById("workGrid");
-    var pager = document.getElementById("workPagination");
-    if (!grid || !pager) return;
-    var PER_PAGE = 6;
-    var items = Array.prototype.slice.call(grid.querySelectorAll(".work-item"));
-    if (!items.length) return;
-    var pages = Math.ceil(items.length / PER_PAGE);
-    var current = 1;
-    var section = grid.closest("section");
-
-    function t(key) {
-      return window.ZohatecLang ? window.ZohatecLang.t(key) : "";
-    }
-
-    function buildPager() {
-      pager.innerHTML = "";
-      if (pages <= 1) { pager.style.display = "none"; return; }
-      pager.style.display = "";
-
-      var mk = function (html, label, cls) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "work-page-btn" + (cls ? " " + cls : "");
-        b.innerHTML = html;
-        if (label) b.setAttribute("aria-label", label);
-        return b;
-      };
-      var prev = mk('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>', t("workPrev"), "nav-btn");
-      prev.addEventListener("click", function () { showPage(current - 1); });
-      pager.appendChild(prev);
-
-      for (var n = 1; n <= pages; n++) {
-        (function (n) {
-          var b = mk(String(n), t("workPage") + " " + n, "");
-          b.addEventListener("click", function () { showPage(n); });
-          pager.appendChild(b);
-        })(n);
-      }
-
-      var next = mk('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>', t("workNext"), "nav-btn");
-      next.addEventListener("click", function () { showPage(current + 1); });
-      pager.appendChild(next);
-    }
-
-    function showPage(n) {
-      current = Math.min(Math.max(1, n), pages);
-      items.forEach(function (item, i) {
-        var on = i >= (current - 1) * PER_PAGE && i < current * PER_PAGE;
-        item.style.display = on ? "" : "none";
-      });
-      var btns = pager.querySelectorAll(".work-page-btn");
-      btns.forEach(function (b, idx) {
-        if (b.classList.contains("nav-btn")) {
-          /* prev is btns[0], next is the last button */
-          var isPrev = idx === 0;
-          b.disabled = isPrev ? current === 1 : current === pages;
-        } else {
-          b.classList.toggle("active", idx === current);
-        }
-      });
-      /* Keep the section head in view when switching pages */
-      if (section) {
-        var top = section.getBoundingClientRect().top;
-        if (top < 0 || top > window.innerHeight * 0.45) {
-          section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-        }
-      }
-    }
-
-    buildPager();
-    showPage(1);
-    if (window.ZohatecLang) {
-      window.ZohatecLang.onLangChange(function () { buildPager(); showPage(current); });
-    }
-  })();
-
-  /* ================= 12. Blog articles — Read More accordion =================
+  /* ================= 11. Blog articles — Read More accordion =================
      Each article shows its banner image, meta and headline; the detailed body
      (sections, list, takeaway and CTA) expands in place on the SAME page when
      "Read More" is tapped — no separate post pages, no reload. */

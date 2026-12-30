@@ -10,25 +10,9 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zohatec.com/" />
   </url>
   <url>
-    <loc>https://zohatec.com/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://zohatec.com/" />
-    <xhtml:link rel="alternate" hreflang="bn" href="https://zohatec.com/bn/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://zohatec.com/" />
-  </url>
-  <url>
     <loc>https://zohatec.com/web-development.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://zohatec.com/web-development.html" />
-    <xhtml:link rel="alternate" hreflang="bn" href="https://zohatec.com/bn/web-development.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://zohatec.com/web-development.html" />
-  </url>
-  <url>
-    <loc>https://zohatec.com/web-development.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://zohatec.com/web-development.html" />
     <xhtml:link rel="alternate" hreflang="bn" href="https://zohatec.com/bn/web-development.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zohatec.com/web-development.html" />
@@ -42,14 +26,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zohatec.com/digital-marketing.html" />
   </url>
   <url>
-    <loc>https://zohatec.com/digital-marketing.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://zohatec.com/digital-marketing.html" />
-    <xhtml:link rel="alternate" hreflang="bn" href="https://zohatec.com/bn/digital-marketing.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://zohatec.com/digital-marketing.html" />
-  </url>
-  <url>
     <loc>https://zohatec.com/seo-branding.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -58,25 +34,9 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zohatec.com/seo-branding.html" />
   </url>
   <url>
-    <loc>https://zohatec.com/seo-branding.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://zohatec.com/seo-branding.html" />
-    <xhtml:link rel="alternate" hreflang="bn" href="https://zohatec.com/bn/seo-branding.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://zohatec.com/seo-branding.html" />
-  </url>
-  <url>
     <loc>https://zohatec.com/video.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://zohatec.com/video.html" />
-    <xhtml:link rel="alternate" hreflang="bn" href="https://zohatec.com/bn/video.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://zohatec.com/video.html" />
-  </url>
-  <url>
-    <loc>https://zohatec.com/video.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://zohatec.com/video.html" />
     <xhtml:link rel="alternate" hreflang="bn" href="https://zohatec.com/bn/video.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zohatec.com/video.html" />
