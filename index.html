@@ -38,10 +38,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Hind+Siliguri:wght@300;400;500;600;700&amp;family=Orbitron:wght@700;800&amp;display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261227d" />
-  <script src="assets/js/boot.js?v=20261227d"></script>
-  <script src="assets/js/language.js?v=20261227d" defer></script>
-  <script src="assets/js/main.js?v=20261227d" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=20261231a" />
+  <script src="assets/js/boot.js?v=20261231a"></script>
+  <script src="assets/js/language.js?v=20261231a" defer></script>
+  <script src="assets/js/main.js?v=20261231a" defer></script>
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-R2MYP54FC0"></script>
@@ -577,15 +577,17 @@
              required + pattern দিয়ে অবৈধ ইমেইল আটকে দেয়; JavaScript চালু থাকলে
              main.js নিজের বাংলা/ইংরেজি ভ্যালিডেশন চালায়। -->
         <form id="contactForm" action="https://formsubmit.co/zoha@zohatec.com" method="POST">
-          <!-- FormSubmit backend (STANDARD form POST — deliberately NOT AJAX):
-               after our own validation the browser posts the form natively,
-               FormSubmit's reCAPTCHA page verifies the visitor, emails the
-               inquiry to zoha@zohatec.com AND sends the _autoresponse
-               thank-you email to the VISITOR's inbox, then redirects to the
-               localized thanks page (_next). FormSubmit only delivers the
-               auto-response on standard POSTs with reCAPTCHA enabled — their
-               docs: "autoresponse won't work with forms that are disabled
-               reCAPTCHA and forms that are submitting through AJAX."
+          <!-- Mail backend — 3 layers (all free), setup: cloudflare-worker/SETUP-GUIDE.md.
+               1. Same-origin Cloudflare Worker "/api/contact" (free plan): with
+                  JavaScript on, main.js POSTs here and the WORKER sends the mail
+                  server-side from Cloudflare's network — Resend (free; also mails
+                  the visitor's own thank-you copy) or FormSubmit AJAX. The visitor's
+                  browser NEVER touches formsubmit.co, whose DNS breaks on many
+                  Bangladeshi ISPs and had a global outage (NXDOMAIN) on 31 Dec 2026.
+               2. If the Worker is not deployed yet: direct browser AJAX to FormSubmit.
+               3. If everything fails: bilingual "Message Not Sent" popup + Try Again.
+               With JavaScript OFF the browser posts natively to FormSubmit (standard
+               POST → reCAPTCHA page → _next redirect to the thanks page).
                The hidden values below follow the active language — they are
                re-synced by language.js (fsSubject / fsAuto / fsNext) whenever
                the visitor switches Eng ↔ বাংলা. -->

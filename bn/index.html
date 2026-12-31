@@ -38,10 +38,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Hind+Siliguri:wght@300;400;500;600;700&amp;family=Orbitron:wght@700;800&amp;display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261227d" />
-  <script src="../assets/js/boot.js?v=20261227d"></script>
-  <script src="../assets/js/language.js?v=20261227d" defer></script>
-  <script src="../assets/js/main.js?v=20261227d" defer></script>
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261231a" />
+  <script src="../assets/js/boot.js?v=20261231a"></script>
+  <script src="../assets/js/language.js?v=20261231a" defer></script>
+  <script src="../assets/js/main.js?v=20261231a" defer></script>
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-R2MYP54FC0"></script>
@@ -663,16 +663,18 @@
              required + pattern দিয়ে অবৈধ ইমেইল আটকে দেয়; JavaScript চালু থাকলে
              main.js নিজের বাংলা/ইংরেজি ভ্যালিডেশন চালায়। -->
         <form id="contactForm" action="https://formsubmit.co/zoha@zohatec.com" method="POST">
-          <!-- FormSubmit ব্যাকএন্ড (স্ট্যান্ডার্ড form POST — ইচ্ছাকৃতভাবে AJAX নয়):
-               আমাদের নিজের ভ্যালিডেশনের পর ব্রাউজার ফর্মটি নেটিভ পদ্ধতিতে পাঠায়,
-               FormSubmit-এর reCAPTCHA পেজ ভিজিটরকে যাচাই করে, বার্তাটি
-               zoha@zohatec.com ইনবক্সে যায় এবং _autoresponse ধন্যবাদ ইমেইলটি
-               ভিজিটরের নিজের ইনবক্সে পৌঁছে যায়, এরপর বাংলা thanks পেজে নিয়ে
-               যায় (_next)। FormSubmit শুধুমাত্র reCAPTCHA চালু থাকা স্ট্যান্ডার্ড
-               POST-এ অটো-রিপ্লাই পাঠায় — তাদের ডকুমেন্টেশন: "autoresponse
-               won't work with forms that are disabled reCAPTCHA and forms
-               that are submitting through AJAX." নিচের hidden ভ্যালুগুলো
-               সক্রিয় ভাষা অনুযায়ী language.js থেকে বদলায়
+          <!-- মেইল ব্যাকএন্ড — ৩টি স্তর (সবই ফ্রি), সেটআপ: cloudflare-worker/SETUP-GUIDE.md।
+               ১. সেম-অরিজিন Cloudflare Worker "/api/contact" (ফ্রি প্ল্যান):
+                  JavaScript চালু থাকলে main.js এখানে POST করে এবং Worker সার্ভার-সাইডে
+                  Cloudflare-এর নেটওয়ার্ক থেকে মেইল পাঠায় — Resend (ফ্রি; ভিজিটরের
+                  নিজের ধন্যবাদ ইমেইলটিও পাঠায়) বা FormSubmit AJAX। ভিজিটরের ব্রাউজার
+                  কখনোই formsubmit.co-তে যায় না — যার DNS বাংলাদেশের অনেক ISP-তে ভাঙে
+                  এবং ৩১ ডিসেম্বর ২০২৬-এ গ্লোবালি ডাউন ছিল (NXDOMAIN)।
+               ২. Worker ডিপ্লয় না থাকলে: ব্রাউজার থেকে সরাসরি FormSubmit AJAX।
+               ৩. সব ব্যর্থ হলে: বাংলা/ইংরেজি "বার্তা পাঠানো যায়নি" পপআপ + আবার চেষ্টা।
+               JavaScript বন্ধ থাকলে ব্রাউজার নেটিভ পদ্ধতিতে FormSubmit-এ POST করে
+               (স্ট্যান্ডার্ড POST → reCAPTCHA পেজ → _next রিডাইরেক্ট)।
+               নিচের hidden ভ্যালুগুলো সক্রিয় ভাষা অনুযায়ী language.js থেকে বদলায়
                (fsSubject / fsAuto / fsNext)। -->
           <input type="hidden" name="_subject" value="ZOHATEC ওয়েবসাইটে নতুন বার্তা (বাংলা)" data-i18n-attr="value:fsSubject" />
           <input type="hidden" name="_template" value="table" />

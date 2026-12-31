@@ -256,6 +256,11 @@ var I18N = {
   errEmailNotExist: { en: "This email address doesn't exist — please use a working email you can actually check", bn: "এই ইমেইল ঠিকানাটি আসলে তৈরিই নেই — অনুগ্রহ করে এমন ইমেইল দিন যেটি সত্যিই চালু আছে" },
   btnSending: { en: "Sending…", bn: "পাঠানো হচ্ছে…" },
   popFailTitle: { en: "Message Not Sent", bn: "বার্তা পাঠানো যায়নি" },
+  popFailText: {
+    en: "Sorry — your message could not be sent just now. Please check your internet connection and try again, or email us directly:",
+    bn: "দুঃখিত! এই মুহূর্তে আপনার বার্তা পাঠানো যায়নি। ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন, অথবা সরাসরি ইমেইল করুন:"
+  },
+  popFailRetry: { en: "Try Again", bn: "আবার চেষ্টা করুন" },
   popBadEmailText: {
     en: "The email address you entered looks wrong or doesn't exist, so nothing was sent. Please correct your email address and try again.",
     bn: "আপনার দেওয়া ইমেইল ঠিকানাটি ভুল বা এই ইমেইলের অস্তিত্ব নেই — তাই বার্তা পাঠানো যায়নি। অনুগ্রহ করে ইমেইল ঠিকানাটি সঠিক করে আবার চেষ্টা করুন।"
@@ -295,8 +300,8 @@ var I18N = {
     bn: "আপনার বার্তা সফলভাবে পাঠানো হয়েছে।"
   },
   thanksNote: {
-    en: "A confirmation email is on its way to your inbox. Our team will get back to you within 24 hours (Sun–Thu, 9:00 AM – 6:00 PM).",
-    bn: "আপনার ইনবক্সে একটি নিশ্চিতকরণ ইমেইল পাঠানো হয়েছে। আমাদের টিম ২৪ ঘণ্টার মধ্যে (রবি–বৃহস্পতি, সকাল ৯টা – বিকাল ৬টা) আপনার সাথে যোগাযোগ করবে।"
+    en: "Our team will get back to you within 24 hours (Sun–Thu, 9:00 AM – 6:00 PM). For anything urgent, WhatsApp us at +880 1719 550 700.",
+    bn: "আমাদের টিম ২৪ ঘণ্টার মধ্যে (রবি–বৃহস্পতি, সকাল ৯টা – বিকাল ৬টা) আপনার সাথে যোগাযোগ করবে। জরুরি প্রয়োজনে WhatsApp করুন: +৮৮০ ১৭১৯ ৫৫০ ৭০০।"
   },
   thanksHome: { en: "Back to Home", bn: "হোমে ফিরে যান" },
 

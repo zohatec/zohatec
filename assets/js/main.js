@@ -3,12 +3,13 @@
    Sticky nav, 9-dot mobile menu, service strip (> scroll), hero
    slider (4 images x 2s, infinite), hero typing + zoom effects,
    scroll-reveal animation system, FAQ accordion, contact form
-   validation (5 layers incl. mailbox existence) + native POST to
-   FormSubmit — FormSubmit's reCAPTCHA page verifies the visitor and
-   sends the _autoresponse thank-you email to the visitor's own inbox
-   (their feature never fires on AJAX submissions — that was the
-   "no confirmation email" bug); invalid addresses show a bilingual
-   popup —, scroll-to-top, toasts.
+   validation (5 layers incl. mailbox existence) + a 3-layer send:
+   same-origin Cloudflare Worker (/api/contact → Resend or FormSubmit,
+   free plan) → direct FormSubmit AJAX fallback → bilingual failure
+   popup with Try Again. The visitor's browser never depends on
+   formsubmit.co being reachable from their own network (many
+   Bangladeshi ISPs break it, and the domain itself had a global DNS
+   outage on 31 Dec 2026) —, scroll-to-top, toasts.
 
    SITE CONFIGURATION — edit the values below to customize your
    contact details, WhatsApp number and social links.
@@ -586,6 +587,8 @@ var SITE_CONFIG = {
       errEmailNotExist: "This email address doesn't exist — please use a working email you can actually check",
       btnSending: "Sending…",
       popFailTitle: "Message Not Sent",
+      popFailText: "Sorry — your message could not be sent just now. Please check your internet connection and try again, or email us directly:",
+      popFailRetry: "Try Again",
       popBadEmailText: "The email address you entered looks wrong or doesn't exist, so nothing was sent. Please correct your email address and try again.",
       popBadEmailBtn: "Fix & Try Again"
     };
@@ -781,16 +784,24 @@ var SITE_CONFIG = {
       var s = document.getElementById("formSuccess");
       if (s) s.style.display = "none";
     }
-    /* ---------- SEND helpers (form scope) ----------
-       The form is submitted NATIVELY (no AJAX). FormSubmit only delivers
-       the visitor's _autoresponse thank-you email on standard form POSTs
-       with reCAPTCHA ENABLED — their docs: "autoresponse won't work with
-       forms that are disabled reCAPTCHA and forms that are submitting
-       through AJAX." The old AJAX path did deliver the inquiry to
-       zoha@zohatec.com, but the visitor's confirmation email never went
-       out — exactly the bug this switch fixes.
-       Flow: our 5-layer validation → deliverability gate → form.submit()
-       → FormSubmit's reCAPTCHA page → _next (localized thanks page). */
+    /* ---------- SEND helpers (form scope) — 3 layers ----------
+       The visitor's browser must NOT depend on formsubmit.co being
+       reachable from their own network: Bangladeshi ISPs and mobile
+       operators regularly break it (DNS_PROBE_FINISHED_NXDOMAIN,
+       "Your connection is not private" certificate errors), and
+       formsubmit.co itself had a global DNS outage (NXDOMAIN) on
+       31 Dec 2026. So the send tries, in order — the first success wins:
+       1. SAME-ORIGIN Cloudflare Worker "/api/contact" (free plan) — the
+          mail is sent SERVER-SIDE from Cloudflare's own network via
+          Resend (free; also mails the visitor's localized thank-you
+          copy) or FormSubmit AJAX. Setup: cloudflare-worker/SETUP-GUIDE.md
+       2. Direct browser AJAX to FormSubmit — fallback only, e.g. while
+          the Worker has not been deployed yet.
+       3. Bilingual "Message Not Sent" popup with Try Again.
+       One final deliverability gate before sending: only a PROVEN invalid
+       address stops the send. "unknown" (verification API or DNS
+       unreachable) never blocks a real visitor — an infrastructure
+       hiccup must not cost an inquiry. */
     var sendBtn = form.querySelector(".contact-btn");
     /* Turn the submit button busy / idle. The resting label is captured at
        the moment of going busy, so a mid-flow Eng ↔ বাংলা language switch
@@ -824,6 +835,75 @@ var SITE_CONFIG = {
       setFs("_next", "fsNext");
     };
 
+    /* {name,email,message} of the submission in flight — lets the popup's
+       Try Again re-send without the visitor retyping anything. */
+    var lastSend = null;
+
+    /* Layer 1 — same-origin Worker. No CORS is involved (the endpoint
+       lives on the same host as the page), and because the mail goes out
+       from Cloudflare's network, no visitor ISP can break it. */
+    function sendViaWorker() {
+      var sEl = form.querySelector('[name="_subject"]');
+      var aEl = form.querySelector('[name="_autoresponse"]');
+      return fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          name: lastSend.name,
+          email: lastSend.email,
+          message: lastSend.message,
+          _subject: sEl ? sEl.value : "",
+          _autoresponse: aEl ? aEl.value : "",
+          _template: "table"
+        })
+      }).then(function (resp) {
+        return resp.json().catch(function () { return {}; }).then(function (data) {
+          if (!resp.ok || String(data && data.success) !== "true") {
+            throw new Error("worker-send-failed");
+          }
+        });
+      });
+    }
+
+    /* Layer 2 — direct browser AJAX to FormSubmit (the pre-Worker path).
+       multipart FormData WITHOUT a Content-Type header: a JSON body would
+       trigger a CORS preflight that FormSubmit answers with 403. */
+    function sendViaFormSubmitDirect() {
+      syncHiddenFields();
+      var action = form.getAttribute("action") || "https://formsubmit.co/zoha@zohatec.com";
+      var ajaxUrl = action.replace("formsubmit.co/", "formsubmit.co/ajax/");
+      var body = new FormData(form);
+      return fetch(ajaxUrl, {
+        method: "POST",
+        headers: { "Accept": "application/json" },
+        body: body
+      }).then(function (resp) {
+        return resp.json().catch(function () { return {}; }).then(function (data) {
+          if (!resp.ok || String(data && data.success) !== "true") {
+            throw new Error((data && data.message) || "send-failed");
+          }
+        });
+      });
+    }
+
+    /* One automatic retry. Worker first, direct FormSubmit second — only
+       if BOTH fail (twice) does the visitor see the popup: staying on the
+       page, typed message preserved. */
+    var attempt = function (retriesLeft) {
+      sendViaWorker()
+        .catch(function () { return sendViaFormSubmitDirect(); })
+        .then(function () {
+          /* SUCCESS → localized thanks page */
+          window.location.href = window.ZohatecLang && window.ZohatecLang.currentLang() === "bn"
+            ? "/bn/thanks.html" : "/thanks.html";
+        })
+        .catch(function () {
+          if (retriesLeft > 0) { attempt(retriesLeft - 1); return; }
+          setSending(false);
+          showSendFailPopup("network");
+        });
+    };
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       clearErrs();
@@ -839,8 +919,8 @@ var SITE_CONFIG = {
         valid = false;
       } else {
         /* Invalid address (wrong format, typo, disposable or a domain that
-           cannot receive mail) → warning + hard stop: form.submit() further
-           down is never reached, so nothing is POSTed to formsubmit.co and
+           cannot receive mail) → warning + hard stop: the send further
+           down is never reached, so nothing is POSTed anywhere and
            no mail can arrive at zoha@zohatec.com. */
         var fault = emailFault(email);
         if (fault) {
@@ -856,7 +936,7 @@ var SITE_CONFIG = {
 
       if (!valid) return;
 
-      /* ---------- SEND (native POST) ----------
+      /* ---------- SEND ----------
          One final deliverability gate before sending: only a PROVEN
          invalid address stops the send. "unknown" (verification API or DNS
          unreachable) never blocks a real visitor — an infrastructure
@@ -870,33 +950,36 @@ var SITE_CONFIG = {
           setSending(false);
           showErr("emailError", tr(existMsgKey()));
           if (emailInput) { emailInput.classList.add("input-invalid"); emailInput.focus(); }
-          showSendFailPopup();
+          showSendFailPopup("email");
           return;
         }
-        /* Native POST → FormSubmit → reCAPTCHA page → localized thanks page
-           (_next). After the visitor solves the captcha, FormSubmit emails
-           the inquiry to zoha@zohatec.com AND the _autoresponse thank-you
-           email to the visitor's own inbox. */
-        syncHiddenFields();
-        form.submit();
+        lastSend = { name: name, email: email, message: message };
+        attempt(1);
       });
     });
 
     /* Send-failure popup — bilingual, built on the fly (no HTML change
-       needed on any page). Shown when the email address is REJECTED before
-       anything is sent (wrong / never created / its domain cannot receive
-       mail). Nothing was posted, the typed message is preserved and the
-       visitor stays on the page; "Fix & Try Again" closes the popup and
-       puts the cursor straight into the wrong address. */
-    function showSendFailPopup() {
+       needed on any page). Two variants:
+       • "email"   — the address was REJECTED before anything was sent
+                     (wrong / never created / its domain cannot receive
+                     mail). Nothing was sent, the typed message is
+                     preserved; "Fix & Try Again" closes the popup and
+                     puts the cursor straight into the wrong address.
+       • "network" — the address was fine but every send layer failed
+                     (Worker down, FormSubmit outage, no internet). The
+                     visitor stays on the page with the typed message
+                     intact; "Try Again" re-sends immediately, no reload. */
+    function showSendFailPopup(variant) {
       var existing = document.querySelector(".mail-popup-overlay");
       if (existing) {
         /* A popup that is mid-fade-out (is-closing) is already leaving the
            screen — yank it out right away so a NEW failure can show its
-           popup instantly. A fully open popup still wins — never stack two. */
+           popup instantly (e.g. a Try Again that fails during the 200 ms
+           close animation). A fully open popup still wins — never stack. */
         if (existing.classList.contains("is-closing")) existing.remove();
         else return;
       }
+      var isEmail = variant === "email";
       var ov = document.createElement("div");
       ov.className = "mail-popup-overlay";
       ov.setAttribute("role", "dialog");
@@ -916,8 +999,8 @@ var SITE_CONFIG = {
         '<button type="button" class="contact-btn mail-popup-retry"></button>';
       ov.appendChild(card);
       card.querySelector(".mail-popup-title").textContent = tr("popFailTitle");
-      card.querySelector(".mail-popup-text").textContent = tr("popBadEmailText");
-      card.querySelector(".mail-popup-retry").textContent = tr("popBadEmailBtn");
+      card.querySelector(".mail-popup-text").textContent = tr(isEmail ? "popBadEmailText" : "popFailText");
+      card.querySelector(".mail-popup-retry").textContent = tr(isEmail ? "popBadEmailBtn" : "popFailRetry");
       document.body.appendChild(ov);
       var onKey = function (ev) { if (ev.key === "Escape") close(); };
       var close = function () {
@@ -928,9 +1011,15 @@ var SITE_CONFIG = {
       ov.querySelector(".mail-popup-x").addEventListener("click", close);
       ov.querySelector(".mail-popup-retry").addEventListener("click", function () {
         close();
-        if (emailInput) {
-          emailInput.focus();
-          emailInput.select && emailInput.select();
+        if (isEmail) {
+          if (emailInput) {
+            emailInput.focus();
+            emailInput.select && emailInput.select();
+          }
+        } else {
+          /* Real re-send through the whole layer chain again. */
+          setSending(true);
+          attempt(1);
         }
       });
       ov.addEventListener("click", function (ev) { if (ev.target === ov) close(); });
