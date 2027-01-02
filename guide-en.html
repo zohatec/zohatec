@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Guide: The 30-Day Online Growth Roadmap — ZOHATEC</title>
+<meta name="description" content="A free 30-day online growth guide for small and medium businesses — every tool is free, just 30–60 minutes a day, day-by-day checklist. Download now.">
+<!-- Social preview (Facebook/WhatsApp link card) -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="ZOHATEC" />
+<meta property="og:url" content="https://zohatec.com/guide-en.html" />
+<meta property="og:title" content="Free Guide: The 30-Day Online Growth Roadmap" />
+<meta property="og:description" content="A step-by-step plan for small and medium businesses — every tool is free, just 30–60 minutes a day. Download the PDF now." />
+<meta property="og:image" content="https://zohatec.com/downloads/guide-cover-en.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #122331;
+  --purple: #7D2AE8;
+  --purple-soft: #efe8fd;
+  --bg: #f7f5fc;
+  --text: #1f2b3a;
+  --muted: #5d6b7e;
+  --card: #ffffff;
+  --line: #e8e3f4;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+p, li, td, div, label, input, select, button { overflow-wrap: break-word; }
+img, svg { max-width: 100%; height: auto; }
+.container { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+
+/* ---------- Top bar ---------- */
+.topbar { background: var(--navy); color: #f2f1f7; padding: 14px 0; }
+.topbar .container { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, #7D2AE8, #a468f0);
+  color: #fff; font-weight: 800; font-size: 20px;
+  display: flex; align-items: center; justify-content: center;
+}
+.brand-name { font-weight: 700; letter-spacing: 2px; font-size: 17px; }
+.topbar-right { font-size: 13.5px; color: #b9b3cf; display: flex; gap: 14px; align-items: center; }
+.topbar-right a { color: #e6d9ff; text-decoration: none; font-weight: 600; }
+.topbar-right a:hover { text-decoration: underline; }
+.lang-link { border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 4px 14px; }
+
+/* ---------- Hero ---------- */
+.hero { background: var(--navy); color: #f2f1f7; padding: 56px 0 72px 0; position: relative; overflow: hidden; }
+.hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.hero::before {
+  right: -60px; top: -80px; width: 420px; height: 420px;
+  background: radial-gradient(circle at 40% 40%, rgba(125,42,232,.45), rgba(125,42,232,0) 68%);
+}
+.hero::after {
+  left: -80px; bottom: -120px; width: 380px; height: 380px;
+  background: radial-gradient(circle at 50% 50%, rgba(125,42,232,.25), rgba(125,42,232,0) 70%);
+}
+.hero-grid {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px;
+  align-items: center;
+}
+.hero-badge {
+  display: inline-block;
+  background: rgba(125,42,232,.2); border: 1px solid rgba(125,42,232,.65);
+  color: #e6d9ff; font-size: 13.5px; font-weight: 600;
+  padding: 6px 15px; border-radius: 999px; margin-bottom: 18px;
+}
+.hero h1 { font-size: 40px; line-height: 1.3; font-weight: 800; color: #fff; margin-bottom: 16px; }
+.hero h1 .hl { color: #c99cf7; }
+.hero-sub { font-size: 16px; color: #c9cfdd; margin-bottom: 22px; max-width: 520px; }
+.hero-points { list-style: none; margin-bottom: 8px; }
+.hero-points li { font-size: 14.5px; color: #dfe3ec; padding: 5px 0 5px 30px; position: relative; }
+.hero-points li::before {
+  content: "✓"; position: absolute; left: 0; top: 5px;
+  width: 21px; height: 21px; border-radius: 50%;
+  background: rgba(125,42,232,.25); color: #c99cf7;
+  font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* mini cover preview */
+.mini-cover {
+  width: 100%; max-width: 330px; margin: 0 auto;
+  aspect-ratio: 720 / 1020;
+  background: linear-gradient(160deg, #16283a 0%, #122331 55%, #1a1f3d 100%);
+  border-radius: 18px; border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  padding: 8% 8% 6% 8%;
+  display: flex; flex-direction: column; justify-content: center;
+  position: relative; overflow: hidden;
+  transform: rotate(1.5deg);
+}
+.mini-cover::before {
+  content: ""; position: absolute; right: -30px; top: -30px;
+  width: 55%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 45% 45%, rgba(125,42,232,.5), rgba(125,42,232,0) 70%);
+}
+.mini-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 12%; }
+.mini-z {
+  width: 13%; min-width: 26px; aspect-ratio: 1; border-radius: 24%;
+  background: linear-gradient(135deg, #7D2AE8, #a468f0);
+  color: #fff; font-weight: 800; font-size: clamp(13px, 3.4vw, 17px);
+  display: flex; align-items: center; justify-content: center;
+}
+.mini-name { font-weight: 700; letter-spacing: 2px; font-size: clamp(12px, 3.2vw, 16px); color: #f2f1f7; }
+.mini-badge {
+  align-self: flex-start; border: 1px solid rgba(125,42,232,.65);
+  background: rgba(125,42,232,.2); color: #e6d9ff;
+  font-size: clamp(8px, 1.9vw, 10.5px); padding: 3px 10px; border-radius: 999px; margin-bottom: 10%;
+}
+.mini-title { font-size: clamp(17px, 5vw, 27px); font-weight: 800; line-height: 1.3; color: #fff; margin-bottom: 10%; }
+.mini-title .hl { color: #c99cf7; }
+.mini-sub { font-size: clamp(9px, 2.2vw, 12px); color: #c9cfdd; line-height: 1.6; margin-bottom: 12%; }
+.mini-weeks { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; margin-top: auto; }
+.mini-week { background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.22); border-radius: 10px; padding: 6% 8%; }
+.mini-week b { display: block; color: #c99cf7; font-size: clamp(7.5px, 1.8vw, 10px); font-weight: 700; letter-spacing: 1px; }
+.mini-week span { color: #f2f1f7; font-size: clamp(8.5px, 2vw, 11.5px); font-weight: 600; line-height: 1.4; }
+
+/* ---------- Form card ---------- */
+.form-card {
+  background: var(--card); border-radius: 20px;
+  padding: 30px 28px; color: var(--text);
+  box-shadow: 0 24px 60px rgba(10,20,40,.35);
+}
+.form-card h2 { font-size: 21px; font-weight: 800; margin-bottom: 6px; }
+.form-card .form-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.field label .req { color: var(--purple); }
+.field input, .field select {
+  width: 100%; font-family: inherit; font-size: 15px; color: var(--text);
+  padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 11px;
+  background: #fbfaff; outline: none; transition: border-color .15s;
+}
+.field input:focus, .field select:focus { border-color: var(--purple); background: #fff; }
+.field .err { display: none; font-size: 12.5px; color: #d63384; margin-top: 4px; }
+.field.invalid input, .field.invalid select { border-color: #d63384; }
+.field.invalid .err { display: block; }
+.btn-submit {
+  width: 100%; border: none; cursor: pointer; font-family: inherit;
+  background: linear-gradient(135deg, #7D2AE8, #9450ec);
+  color: #fff; font-size: 16.5px; font-weight: 700;
+  padding: 13px 18px; border-radius: 12px; margin-top: 6px;
+  transition: transform .12s, box-shadow .12s;
+}
+.btn-submit:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(125,42,232,.35); }
+.btn-submit[disabled] { opacity: .65; cursor: wait; transform: none; }
+.form-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 10px; }
+
+/* success state */
+.success { text-align: center; }
+.success .s-icon {
+  width: 58px; height: 58px; margin: 4px auto 14px auto; border-radius: 50%;
+  background: var(--purple-soft); color: var(--purple);
+  font-size: 26px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.success h2 { font-size: 21px; font-weight: 800; margin-bottom: 6px; }
+.success .s-sub { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+.btn-download {
+  display: block; width: 100%; text-decoration: none; text-align: center;
+  background: linear-gradient(135deg, #7D2AE8, #9450ec);
+  color: #fff; font-size: 16.5px; font-weight: 700;
+  padding: 13px 18px; border-radius: 12px; margin-bottom: 10px;
+}
+.btn-download:hover { filter: brightness(1.06); }
+.btn-wa {
+  display: block; width: 100%; text-decoration: none; text-align: center;
+  background: #e8f7ee; border: 1.5px solid #bfe8cf; color: #137a3c;
+  font-size: 14.5px; font-weight: 700; padding: 11px 16px; border-radius: 12px;
+  margin-bottom: 16px;
+}
+.s-steps { text-align: left; font-size: 13.5px; color: var(--muted); }
+.s-steps li { margin: 0 0 6px 0; padding-left: 4px; }
+.s-warn { display: none; font-size: 12px; color: #a06a00; background: #fff7e0; border: 1px solid #f2dd9a; border-radius: 9px; padding: 8px 12px; margin-bottom: 12px; }
+
+/* ---------- Sections ---------- */
+section.pad { padding: 60px 0; }
+.sec-head { text-align: center; max-width: 640px; margin: 0 auto 34px auto; }
+.sec-tag {
+  display: inline-block; background: var(--purple-soft); color: var(--purple);
+  font-size: 12.5px; font-weight: 700; letter-spacing: 1px;
+  padding: 4px 14px; border-radius: 999px; margin-bottom: 10px;
+}
+.sec-head h2 { font-size: 27px; font-weight: 800; line-height: 1.35; }
+.sec-head p { font-size: 14.5px; color: var(--muted); margin-top: 8px; }
+
+.week-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.week-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 18px; }
+.week-card .w-num {
+  display: inline-block; background: var(--purple); color: #fff;
+  font-size: 12.5px; font-weight: 800; border-radius: 9px; padding: 4px 12px; margin-bottom: 10px;
+}
+.week-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+.week-card p { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+
+.faq { max-width: 720px; margin: 0 auto; }
+.faq-item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin-bottom: 12px; }
+.faq-item h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 4px; }
+.faq-item p { font-size: 13.8px; color: var(--muted); }
+
+/* CTA strip */
+.cta-strip {
+  background: var(--navy); color: #f2f1f7; border-radius: 20px;
+  padding: 30px 28px; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 16px;
+}
+.cta-strip h2 { font-size: 20px; font-weight: 800; }
+.cta-strip p { font-size: 13.5px; color: #c9cfdd; }
+.btn-phone {
+  display: inline-block; background: var(--purple); color: #fff; text-decoration: none;
+  font-weight: 700; font-size: 15px; padding: 11px 22px; border-radius: 11px;
+}
+.btn-phone:hover { filter: brightness(1.08); }
+
+/* footer */
+footer { background: var(--navy); color: #9aa5b8; padding: 26px 0; font-size: 13px; }
+footer .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+footer a { color: #e6d9ff; text-decoration: none; font-weight: 600; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 34px; }
+  .hero { padding: 44px 0 56px 0; }
+  .hero h1 { font-size: 32px; }
+  .week-grid { grid-template-columns: 1fr 1fr; }
+  .mini-cover { max-width: 300px; }
+}
+@media (max-width: 560px) {
+  .hero h1 { font-size: 27px; }
+  .week-grid { grid-template-columns: 1fr; }
+  .form-card { padding: 24px 20px; }
+  .cta-strip { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="container">
+    <div class="brand">
+      <div class="brand-mark">Z</div>
+      <div class="brand-name">ZOHATEC</div>
+    </div>
+    <div class="topbar-right">
+      <a class="lang-link" href="/guide.html">বাংলা</a>
+      <span>Digital Agency · Rajshahi — <a href="https://zohatec.com">zohatec.com</a></span>
+    </div>
+  </div>
+</div>
+
+<!-- Hero + form -->
+<header class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-badge">Free Downloadable Guide · 2027 Edition</div>
+      <h1>The <span class="hl">30-Day</span> Online Growth Roadmap</h1>
+      <p class="hero-sub">A step-by-step, actionable plan for small and medium businesses — no big budget needed, just 30–60 minutes of work a day to start reaching customers.</p>
+      <ul class="hero-points">
+        <li>Every step uses free tools — Google Maps, Facebook, WhatsApp</li>
+        <li>Day-by-day checklist — you can start tomorrow</li>
+        <li>Plain, simple language — no technical knowledge needed</li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="mini-cover" aria-hidden="true">
+        <div class="mini-brand"><div class="mini-z">Z</div><div class="mini-name">ZOHATEC</div></div>
+        <div class="mini-badge">Free Practical Guide</div>
+        <div class="mini-title">The <span class="hl">30-Day</span><br>Online Growth<br>Roadmap</div>
+        <div class="mini-sub">A step-by-step plan for small and medium businesses.</div>
+        <div class="mini-weeks">
+          <div class="mini-week"><b>WEEK 1</b><span>Build the Foundation</span></div>
+          <div class="mini-week"><b>WEEK 2</b><span>Website &amp; Content</span></div>
+          <div class="mini-week"><b>WEEK 3</b><span>Grow Your Reach</span></div>
+          <div class="mini-week"><b>WEEK 4</b><span>Sales &amp; Habits</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Form section -->
+<section class="pad" style="padding-top: 0;">
+  <div class="container">
+    <div class="form-card" id="formCard" style="max-width: 520px; margin: -64px auto 0 auto; position: relative; z-index: 2;">
+      <div id="formArea">
+        <h2>The guide is free — get it now</h2>
+        <p class="form-sub">Fill in three fields and the download starts right away.</p>
+        <form id="leadForm" novalidate>
+          <div class="field" id="f-name">
+            <label for="name">Your name <span class="req">*</span></label>
+            <input type="text" id="name" name="name" placeholder="e.g. Rafiqul Islam" autocomplete="name" maxlength="80">
+            <div class="err">Please enter your name.</div>
+          </div>
+          <div class="field" id="f-phone">
+            <label for="phone">Mobile number <span class="req">*</span></label>
+            <input type="tel" id="phone" name="phone" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel" maxlength="17">
+            <div class="err">Please enter a valid mobile number (e.g. 017XXXXXXXX).</div>
+          </div>
+          <div class="field" id="f-business">
+            <label for="business">Type of business</label>
+            <select id="business" name="business">
+              <option value="">Select (optional)</option>
+              <option>Coaching / Education</option>
+              <option>Clinic / Healthcare</option>
+              <option>Restaurant / Café</option>
+              <option>Boutique / Fashion / Silk</option>
+              <option>School / College / Madrasa</option>
+              <option>Real estate / Services</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <input type="hidden" name="src" id="src" value="direct">
+          <button type="submit" class="btn-submit" id="submitBtn">Download the guide ↓</button>
+          <p class="form-note">Takes 10 seconds · We don't spam — only the guide and occasional useful tips.</p>
+        </form>
+      </div>
+
+      <!-- success state -->
+      <div id="successArea" class="success" style="display: none;">
+        <div class="s-icon">✓</div>
+        <h2>Thank you! Your guide is ready</h2>
+        <p class="s-sub">Click the button below to save the PDF.</p>
+        <div class="s-warn" id="saveWarn">Note: the lead couldn't be saved (setup pending) — but the download is working.</div>
+        <a class="btn-download" id="downloadBtn" href="downloads/30-day-guide-en.pdf" download>Download the guide (PDF)</a>
+        <a class="btn-wa" id="waBtn" href="#" target="_blank" rel="noopener">Want to talk? Message us on WhatsApp →</a>
+        <ul class="s-steps">
+          <li>1. Save the PDF on your phone or computer — <strong>Day 1</strong> can begin tomorrow.</li>
+          <li>2. Within 24–48 hours we may contact you for a short consultation call.</li>
+          <li>3. Stuck anywhere? Bring it to WhatsApp — we'll take a look.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- What's inside -->
+<section class="pad" style="padding-top: 20px;">
+  <div class="container">
+    <div class="sec-head">
+      <div class="sec-tag">What's inside</div>
+      <h2>Four weeks, four phases — one small task a day</h2>
+      <p>A 10-page guide with a card for every day. Print it out and tick your way through 30 days.</p>
+    </div>
+    <div class="week-grid">
+      <div class="week-card"><div class="w-num">Week 1</div><h3>Build the Foundation</h3><p>Your business on Google Maps, WhatsApp Business, Facebook page, photos, matching info, first reviews.</p></div>
+      <div class="week-card"><div class="w-num">Week 2</div><h3>Website &amp; Content</h3><p>What a website must have, your first post, local groups, the weekly review.</p></div>
+      <div class="week-card"><div class="w-num">Week 3</div><h3>Grow Your Reach</h3><p>Reel videos, creating an offer, WhatsApp broadcast, growing reviews, post calendar.</p></div>
+      <div class="week-card"><div class="w-num">Week 4</div><h3>Sales &amp; Habits</h3><p>Fast replies, customer stories, cross-promotion, measuring numbers, planning the next 30 days.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="pad" style="padding-top: 0;">
+  <div class="container">
+    <div class="sec-head">
+      <div class="sec-tag">Common questions</div>
+      <h2>What people usually ask</h2>
+    </div>
+    <div class="faq">
+      <div class="faq-item"><h3>Does the guide cost anything?</h3><p>No. The guide is completely free, and every step inside it uses free tools — Google Maps, Facebook and WhatsApp Business are all free.</p></div>
+      <div class="faq-item"><h3>I'm not technical — can I do it?</h3><p>Yes. Every day's task works from a phone, and every step is explained in plain language. If you get stuck, ZOHATEC's free consultation is always there.</p></div>
+      <div class="faq-item"><h3>When will I see results?</h3><p>After 30 days the foundation stands — you're visible on Google and messages start arriving. Bigger results come from consistency; the guide includes the plan for the next 30 days too.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA strip -->
+<section class="pad" style="padding-top: 0; padding-bottom: 50px;">
+  <div class="container">
+    <div class="cta-strip">
+      <div>
+        <h2>No time to do it yourself?</h2>
+        <p>Website, marketing, SEO and video — the ZOHATEC team can take over all of it. The first step is free: a consultation call.</p>
+      </div>
+      <a class="btn-phone" href="tel:+8801719550700">Call / WhatsApp: +880 1719 550 700</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div>© 2027 ZOHATEC · Your Vision : Our Expertise</div>
+    <div><a href="https://zohatec.com">zohatec.com</a> · Rajshahi, Bangladesh</div>
+  </div>
+</footer>
+
+<script>
+/* =====================================================
+   CONFIG — put your setup here
+   ===================================================== */
+var CONFIG = {
+  // Cloudflare Worker URL (see README). Empty = demo mode: the form works,
+  // the lead is only shown locally — the download still runs fine.
+  LEAD_ENDPOINT: "",
+
+  // PDF location (relative to this page). Keep the file at
+  // downloads/30-day-guide-en.pdf in the GitHub Pages repo.
+  PDF_URL: "downloads/30-day-guide-en.pdf",
+
+  WHATSAPP: "8801719550700"
+};
+/* ===================================================== */
+
+(function () {
+  var qs = new URLSearchParams(window.location.search);
+  var src = (qs.get("src") || "direct").slice(0, 30);
+  document.getElementById("src").value = src;
+  document.getElementById("downloadBtn").href = CONFIG.PDF_URL;
+
+  // Already downloaded before? Show success directly.
+  if (localStorage.getItem("zohatec_guide_lead")) {
+    showSuccess({ demo: false, repeat: true }, false);
+  }
+
+  var form = document.getElementById("leadForm");
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var ok = true;
+    var name = document.getElementById("name").value.trim();
+    var phoneRaw = document.getElementById("phone").value.replace(/[^\d]/g, "");
+    var phone = phoneRaw.replace(/^88/, "");
+    var business = document.getElementById("business").value || "—";
+
+    setInvalid("f-name", !(name.length >= 2));
+    if (!(name.length >= 2)) ok = false;
+    var phoneOk = /^01[3-9]\d{8}$/.test(phone);
+    setInvalid("f-phone", !phoneOk);
+    if (!phoneOk) ok = false;
+    if (!ok) return;
+
+    var btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "One moment…";
+
+    submitLead({ name: name, phone: phone, business: business, src: src, page: location.href, ts: new Date().toISOString() })
+      .then(function (res) {
+        try { localStorage.setItem("zohatec_guide_lead", JSON.stringify({ name: name, phone: phone, ts: Date.now() })); } catch (e) {}
+        showSuccess(res || { ok: true }, true);
+      })
+      .catch(function () {
+        showSuccess({ ok: true, saveFailed: true }, true);
+      });
+  });
+
+  function setInvalid(id, invalid) {
+    document.getElementById(id).classList.toggle("invalid", !!invalid);
+  }
+
+  function submitLead(data) {
+    if (!CONFIG.LEAD_ENDPOINT) {
+      return new Promise(function (res) { setTimeout(function () { res({ ok: true, demo: true }); }, 500); });
+    }
+    // text/plain: works without CORS preflight on both Apps Script and the Worker
+    return fetch(CONFIG.LEAD_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(data)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json().catch(function () { return { ok: true }; });
+    });
+  }
+
+  function showSuccess(res, reset) {
+    document.getElementById("formArea").style.display = "none";
+    var s = document.getElementById("successArea");
+    s.style.display = "block";
+    if (res.saveFailed) { document.getElementById("saveWarn").style.display = "block"; }
+    var msg = encodeURIComponent(
+      "Hello, I've downloaded the 30-Day Online Growth Guide." +
+      (reset ? " I'd like to talk about my business." : " I'd like to know more.")
+    );
+    document.getElementById("waBtn").href = "https://wa.me/" + CONFIG.WHATSAPP + "?text=" + msg;
+    if (reset) {
+      var card = document.getElementById("formCard");
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+})();
+</script>
+</body>
+</html>
