@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ফ্রি গাইড: ৩০ দিনের অনলাইন গ্রোথ রোডম্যাপ — ZOHATEC</title>
+<meta name="description" content="রাজশাহীর ছোট ও মাঝারি ব্যবসার জন্য ফ্রি ৩০ দিনের অনলাইন গ্রোথ গাইড — প্রতিদিন ৩০–৬০ মিনিটের কাজ, সব টুল ফ্রি। এখনই ডাউনলোড করুন।">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #122331;
+  --purple: #7D2AE8;
+  --purple-soft: #efe8fd;
+  --bg: #f7f5fc;
+  --text: #1f2b3a;
+  --muted: #5d6b7e;
+  --card: #ffffff;
+  --line: #e8e3f4;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+p, li, td, div, label, input, select, button { overflow-wrap: break-word; }
+img, svg { max-width: 100%; height: auto; }
+.container { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  background: var(--navy);
+  color: #f2f1f7;
+  padding: 14px 0;
+}
+.topbar .container {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, #7D2AE8, #a468f0);
+  color: #fff; font-weight: 800; font-size: 20px;
+  display: flex; align-items: center; justify-content: center;
+}
+.brand-name { font-weight: 700; letter-spacing: 2px; font-size: 17px; }
+.topbar-right { font-size: 13.5px; color: #b9b3cf; }
+.topbar-right a { color: #e6d9ff; text-decoration: none; font-weight: 600; }
+.topbar-right a:hover { text-decoration: underline; }
+
+/* ---------- Hero ---------- */
+.hero {
+  background: var(--navy);
+  color: #f2f1f7;
+  padding: 56px 0 72px 0;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before, .hero::after {
+  content: ""; position: absolute; border-radius: 50%;
+  pointer-events: none;
+}
+.hero::before {
+  right: -60px; top: -80px; width: 420px; height: 420px;
+  background: radial-gradient(circle at 40% 40%, rgba(125,42,232,.45), rgba(125,42,232,0) 68%);
+}
+.hero::after {
+  left: -80px; bottom: -120px; width: 380px; height: 380px;
+  background: radial-gradient(circle at 50% 50%, rgba(125,42,232,.25), rgba(125,42,232,0) 70%);
+}
+.hero-grid {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px;
+  align-items: center;
+}
+.hero-badge {
+  display: inline-block;
+  background: rgba(125,42,232,.2);
+  border: 1px solid rgba(125,42,232,.65);
+  color: #e6d9ff; font-size: 13.5px; font-weight: 600;
+  padding: 6px 15px; border-radius: 999px; margin-bottom: 18px;
+}
+.hero h1 {
+  font-size: 40px; line-height: 1.4; font-weight: 800;
+  color: #fff; margin-bottom: 16px;
+}
+.hero h1 .hl { color: #c99cf7; }
+.hero-sub { font-size: 16px; color: #c9cfdd; margin-bottom: 22px; max-width: 520px; }
+.hero-points { list-style: none; margin-bottom: 8px; }
+.hero-points li {
+  font-size: 14.5px; color: #dfe3ec; padding: 5px 0 5px 30px; position: relative;
+}
+.hero-points li::before {
+  content: "✓"; position: absolute; left: 0; top: 5px;
+  width: 21px; height: 21px; border-radius: 50%;
+  background: rgba(125,42,232,.25); color: #c99cf7;
+  font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* mini cover preview */
+.mini-cover {
+  width: 100%; max-width: 330px; margin: 0 auto;
+  aspect-ratio: 720 / 1020;
+  background: linear-gradient(160deg, #16283a 0%, #122331 55%, #1a1f3d 100%);
+  border-radius: 18px; border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  padding: 8% 8% 6% 8%;
+  display: flex; flex-direction: column; justify-content: center;
+  position: relative; overflow: hidden;
+  transform: rotate(1.5deg);
+}
+.mini-cover::before {
+  content: ""; position: absolute; right: -30px; top: -30px;
+  width: 55%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 45% 45%, rgba(125,42,232,.5), rgba(125,42,232,0) 70%);
+}
+.mini-brand {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 12%;
+}
+.mini-z {
+  width: 13%; min-width: 26px; aspect-ratio: 1; border-radius: 24%;
+  background: linear-gradient(135deg, #7D2AE8, #a468f0);
+  color: #fff; font-weight: 800; font-size: clamp(13px, 3.4vw, 17px);
+  display: flex; align-items: center; justify-content: center;
+}
+.mini-name { font-weight: 700; letter-spacing: 2px; font-size: clamp(12px, 3.2vw, 16px); color: #f2f1f7; }
+.mini-badge {
+  align-self: flex-start; border: 1px solid rgba(125,42,232,.65);
+  background: rgba(125,42,232,.2); color: #e6d9ff;
+  font-size: clamp(8px, 1.9vw, 10.5px); padding: 3px 10px; border-radius: 999px; margin-bottom: 10%;
+}
+.mini-title {
+  font-size: clamp(17px, 5vw, 27px); font-weight: 800; line-height: 1.45; color: #fff; margin-bottom: 10%;
+}
+.mini-title .hl { color: #c99cf7; }
+.mini-sub { font-size: clamp(9px, 2.2vw, 12px); color: #c9cfdd; line-height: 1.7; margin-bottom: 12%; }
+.mini-weeks { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; margin-top: auto; }
+.mini-week {
+  background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.22);
+  border-radius: 10px; padding: 6% 8%;
+}
+.mini-week b { display: block; color: #c99cf7; font-size: clamp(7.5px, 1.8vw, 10px); font-weight: 700; }
+.mini-week span { color: #f2f1f7; font-size: clamp(8.5px, 2vw, 11.5px); font-weight: 600; line-height: 1.5; }
+
+/* ---------- Form card ---------- */
+.form-card {
+  background: var(--card); border-radius: 20px;
+  padding: 30px 28px; color: var(--text);
+  box-shadow: 0 24px 60px rgba(10,20,40,.35);
+}
+.form-card h2 { font-size: 21px; font-weight: 800; margin-bottom: 6px; }
+.form-card .form-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.field label .req { color: var(--purple); }
+.field input, .field select {
+  width: 100%; font-family: inherit; font-size: 15px; color: var(--text);
+  padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 11px;
+  background: #fbfaff; outline: none; transition: border-color .15s;
+}
+.field input:focus, .field select:focus { border-color: var(--purple); background: #fff; }
+.field .err {
+  display: none; font-size: 12.5px; color: #d63384; margin-top: 4px;
+}
+.field.invalid input, .field.invalid select { border-color: #d63384; }
+.field.invalid .err { display: block; }
+.btn-submit {
+  width: 100%; border: none; cursor: pointer; font-family: inherit;
+  background: linear-gradient(135deg, #7D2AE8, #9450ec);
+  color: #fff; font-size: 16.5px; font-weight: 700;
+  padding: 13px 18px; border-radius: 12px; margin-top: 6px;
+  transition: transform .12s, box-shadow .12s;
+}
+.btn-submit:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(125,42,232,.35); }
+.btn-submit[disabled] { opacity: .65; cursor: wait; transform: none; }
+.form-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 10px; }
+
+/* success state */
+.success { text-align: center; }
+.success .s-icon {
+  width: 58px; height: 58px; margin: 4px auto 14px auto; border-radius: 50%;
+  background: var(--purple-soft); color: var(--purple);
+  font-size: 26px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.success h2 { font-size: 21px; font-weight: 800; margin-bottom: 6px; }
+.success .s-sub { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+.btn-download {
+  display: block; width: 100%; text-decoration: none; text-align: center;
+  background: linear-gradient(135deg, #7D2AE8, #9450ec);
+  color: #fff; font-size: 16.5px; font-weight: 700;
+  padding: 13px 18px; border-radius: 12px; margin-bottom: 10px;
+}
+.btn-download:hover { filter: brightness(1.06); }
+.btn-wa {
+  display: block; width: 100%; text-decoration: none; text-align: center;
+  background: #e8f7ee; border: 1.5px solid #bfe8cf; color: #137a3c;
+  font-size: 14.5px; font-weight: 700; padding: 11px 16px; border-radius: 12px;
+  margin-bottom: 16px;
+}
+.s-steps { text-align: left; font-size: 13.5px; color: var(--muted); }
+.s-steps li { margin: 0 0 6px 0; padding-left: 4px; }
+.s-warn { display: none; font-size: 12px; color: #a06a00; background: #fff7e0; border: 1px solid #f2dd9a; border-radius: 9px; padding: 8px 12px; margin-bottom: 12px; }
+
+/* ---------- Sections ---------- */
+section.pad { padding: 60px 0; }
+.sec-head { text-align: center; max-width: 640px; margin: 0 auto 34px auto; }
+.sec-tag {
+  display: inline-block; background: var(--purple-soft); color: var(--purple);
+  font-size: 12.5px; font-weight: 700; letter-spacing: 1px;
+  padding: 4px 14px; border-radius: 999px; margin-bottom: 10px;
+}
+.sec-head h2 { font-size: 27px; font-weight: 800; line-height: 1.45; }
+.sec-head p { font-size: 14.5px; color: var(--muted); margin-top: 8px; }
+
+.week-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.week-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 20px 18px;
+}
+.week-card .w-num {
+  display: inline-block; background: var(--purple); color: #fff;
+  font-size: 12.5px; font-weight: 800; border-radius: 9px; padding: 4px 12px; margin-bottom: 10px;
+}
+.week-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+.week-card p { font-size: 13.5px; color: var(--muted); line-height: 1.8; }
+
+.faq { max-width: 720px; margin: 0 auto; }
+.faq-item {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 16px 20px; margin-bottom: 12px;
+}
+.faq-item h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 4px; }
+.faq-item p { font-size: 13.8px; color: var(--muted); }
+
+/* CTA strip */
+.cta-strip {
+  background: var(--navy); color: #f2f1f7; border-radius: 20px;
+  padding: 30px 28px; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 16px;
+}
+.cta-strip h2 { font-size: 20px; font-weight: 800; }
+.cta-strip p { font-size: 13.5px; color: #c9cfdd; }
+.btn-phone {
+  display: inline-block; background: var(--purple); color: #fff; text-decoration: none;
+  font-weight: 700; font-size: 15px; padding: 11px 22px; border-radius: 11px;
+}
+.btn-phone:hover { filter: brightness(1.08); }
+
+/* footer */
+footer { background: var(--navy); color: #9aa5b8; padding: 26px 0; font-size: 13px; }
+footer .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+footer a { color: #e6d9ff; text-decoration: none; font-weight: 600; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 34px; }
+  .hero { padding: 44px 0 56px 0; }
+  .hero h1 { font-size: 32px; }
+  .week-grid { grid-template-columns: 1fr 1fr; }
+  .mini-cover { max-width: 300px; }
+}
+@media (max-width: 560px) {
+  .hero h1 { font-size: 27px; }
+  .week-grid { grid-template-columns: 1fr; }
+  .form-card { padding: 24px 20px; }
+  .cta-strip { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="container">
+    <div class="brand">
+      <div class="brand-mark">Z</div>
+      <div class="brand-name">ZOHATEC</div>
+    </div>
+    <div class="topbar-right">ডিজিটাল এজেন্সি · রাজশাহী — <a href="https://zohatec.com">zohatec.com</a></div>
+  </div>
+</div>
+
+<!-- Hero + form -->
+<header class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-badge">ফ্রি ডাউনলোডেবল গাইড · ২০২৭ সংস্করণ</div>
+      <h1>৩০ দিনের <span class="hl">অনলাইন গ্রোথ</span> রোডম্যাপ</h1>
+      <p class="hero-sub">রাজশাহীর ছোট ও মাঝারি ব্যবসার জন্য ধাপে ধাপে প্রয়োগযোগ্য প্ল্যান — বড় বাজেট ছাড়াই, প্রতিদিন মাত্র ৩০–৬০ মিনিটের কাজে।</p>
+      <ul class="hero-points">
+        <li>সব ধাপ ফ্রি টুল দিয়ে — Google Maps, Facebook, WhatsApp</li>
+        <li>দিন ধরে ধরে চেকলিস্ট — কাল থেকেই শুরু করা যায়</li>
+        <li>সহজ বাংলায় লেখা, টেকনিক্যাল জ্ঞান লাগে না</li>
+      </ul>
+    </div>
+
+    <div>
+      <!-- বাম কলামের সাথে ব্যালান্সে মিনি প্রিভিউ: মোবাইলে লুকানো -->
+      <div class="mini-cover" aria-hidden="true">
+        <div class="mini-brand"><div class="mini-z">Z</div><div class="mini-name">ZOHATEC</div></div>
+        <div class="mini-badge">ফ্রি প্র্যাকটিক্যাল গাইড</div>
+        <div class="mini-title">৩০ দিনের<br><span class="hl">অনলাইন গ্রোথ</span><br>রোডম্যাপ</div>
+        <div class="mini-sub">রাজশাহীর ছোট ও মাঝারি ব্যবসার জন্য ধাপে ধাপে প্ল্যান।</div>
+        <div class="mini-weeks">
+          <div class="mini-week"><b>সপ্তাহ ১</b><span>ভিত গড়া</span></div>
+          <div class="mini-week"><b>সপ্তাহ ২</b><span>ওয়েবসাইট ও কনটেন্ট</span></div>
+          <div class="mini-week"><b>সপ্তাহ ৩</b><span>রিচ বাড়ানো</span></div>
+          <div class="mini-week"><b>সপ্তাহ ৪</b><span>সেলস ও অভ্যাস</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Form section (hero-এর ওপর ভেসে থাকা কার্ড) -->
+<section class="pad" style="padding-top: 0;">
+  <div class="container">
+    <div class="form-card" id="formCard" style="max-width: 520px; margin: -64px auto 0 auto; position: relative; z-index: 2;">
+      <div id="formArea">
+        <h2>গাইডটি ফ্রি — এখনই নিন</h2>
+        <p class="form-sub">তিনটা ঘর পূরণ করুন, সাথে সাথেই ডাউনলোড শুরু হবে।</p>
+        <form id="leadForm" novalidate>
+          <div class="field" id="f-name">
+            <label for="name">আপনার নাম <span class="req">*</span></label>
+            <input type="text" id="name" name="name" placeholder="যেমন: রফিকুল ইসলাম" autocomplete="name" maxlength="80">
+            <div class="err">নামটি লিখুন।</div>
+          </div>
+          <div class="field" id="f-phone">
+            <label for="phone">মোবাইল নম্বর <span class="req">*</span></label>
+            <input type="tel" id="phone" name="phone" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel" maxlength="17">
+            <div class="err">সঠিক মোবাইল নম্বর দিন (যেমন 017XXXXXXXX)।</div>
+          </div>
+          <div class="field" id="f-business">
+            <label for="business">ব্যবসার ধরন</label>
+            <select id="business" name="business">
+              <option value="">নির্বাচন করুন (ঐচ্ছিক)</option>
+              <option>কোচিং সেন্টার / শিক্ষা</option>
+              <option>ক্লিনিক / হেলথকেয়ার</option>
+              <option>রেস্টুরেন্ট / ক্যাফে</option>
+              <option>বুটিক / ফ্যাশন / সিল্ক</option>
+              <option>স্কুল / কলেজ / মাদ্রাসা</option>
+              <option>রিয়েল এস্টেট / সার্ভিস</option>
+              <option>অন্যান্য</option>
+            </select>
+          </div>
+          <input type="hidden" name="src" id="src" value="direct">
+          <button type="submit" class="btn-submit" id="submitBtn">গাইড ডাউনলোড করুন ↓</button>
+          <p class="form-note">১০ সেকেন্ড লাগবে · আমরা স্প্যাম করি না — শুধু গাইড ও মাঝে মাঝে দরকারি টিপস পাবেন।</p>
+        </form>
+      </div>
+
+      <!-- success state -->
+      <div id="successArea" class="success" style="display: none;">
+        <div class="s-icon">✓</div>
+        <h2>ধন্যবাদ! আপনার গাইড প্রস্তুত</h2>
+        <p class="s-sub">নিচের বাটনে ক্লিক করে PDF সেভ করে নিন।</p>
+        <div class="s-warn" id="saveWarn">নোট: লিড সেভ করা যায়নি (সেটআপ বাকি) — তবে ডাউনলোড কাজ করছে।</div>
+        <a class="btn-download" id="downloadBtn" href="downloads/30-day-guide.pdf" download>গাইড ডাউনলোড করুন (PDF)</a>
+        <a class="btn-wa" id="waBtn" href="#" target="_blank" rel="noopener">WhatsApp-এ কথা বলতে চান? মেসেজ করুন →</a>
+        <ul class="s-steps">
+          <li>১. PDF ফোনে/কম্পিউটারে সেভ করুন — কালই <strong>দিন ১</strong> শুরু করা যায়।</li>
+          <li>২. ২৪–৪৮ ঘণ্টার মধ্যে আমরা একটা ছোট কনসালটেশন কলের জন্য যোগাযোগ করতে পারি।</li>
+          <li>৩. কোথাও আটকে গেলে WhatsApp-এ নিয়ে আসুন — দেখে দেব।</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- What's inside -->
+<section class="pad" style="padding-top: 20px;">
+  <div class="container">
+    <div class="sec-head">
+      <div class="sec-tag">গাইডে যা যা আছে</div>
+      <h2>চার সপ্তাহে চারটা ধাপ — প্রতিদিন একটা ছোট কাজ</h2>
+      <p>৯ পেজের গাইড, প্রতিটা দিনের কার্ড সহ। ছাপিয়ে টিক দিতে দিতেই ৩০ দিন শেষ।</p>
+    </div>
+    <div class="week-grid">
+      <div class="week-card"><div class="w-num">সপ্তাহ ১</div><h3>ভিত গড়া</h3><p>Google Maps-এ ব্যবসা, WhatsApp Business, Facebook পেজ, ছবি, তথ্য মেলানো, প্রথম রিভিউ।</p></div>
+      <div class="week-card"><div class="w-num">সপ্তাহ ২</div><h3>ওয়েবসাইট ও কনটেন্ট</h3><p>ওয়েবসাইটে কী কী থাকা চাই, প্রথম পোস্ট, লোকাল গ্রুপ, সপ্তাহ রিভিউ।</p></div>
+      <div class="week-card"><div class="w-num">সপ্তাহ ৩</div><h3>রিচ বাড়ানো</h3><p>রিল ভিডিও, অফার তৈরি, WhatsApp ব্রডকাস্ট, রিভিউ বাড়ানো, পোস্ট ক্যালেন্ডার।</p></div>
+      <div class="week-card"><div class="w-num">সপ্তাহ ৪</div><h3>সেলস ও অভ্যাস</h3><p>দ্রুত উত্তর, কাস্টমারের গল্প, ক্রস-প্রমোশন, সংখ্যা মাপা, পরের ৩০ দিনের প্ল্যান।</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="pad" style="padding-top: 0;">
+  <div class="container">
+    <div class="sec-head">
+      <div class="sec-tag">সাধারণ প্রশ্ন</div>
+      <h2>যা মানুষ সাধারণত জানতে চায়</h2>
+    </div>
+    <div class="faq">
+      <div class="faq-item"><h3>গাইড নিতে কি টাকা লাগবে?</h3><p>না। গাইড সম্পূর্ণ ফ্রি, আর গাইডের ভেতরের প্রতিটা ধাপও ফ্রি টুল দিয়ে করা যায় — Google Maps, Facebook, WhatsApp Business সবই বিনামূল্যে।</p></div>
+      <div class="faq-item"><h3>আমি টেকনিক্যাল জিনিস জানি না, পারব?</h3><p>পারবেন। প্রতিটা দিনের কাজ ফোন থেকেই করা যায়, প্রতিটা ধাপ সহজ বাংলায় ব্যাখ্যা করা আছে। আটকে গেলে ZOHATEC-এর ফ্রি কনসালটেশন আছেই।</p></div>
+      <div class="faq-item"><h3>কতদিনে ফল দেখব?</h3><p>৩০ দিনে ভিত দাঁড়াবে — Google-এ ব্যবসা দেখা যাবে, মেসেজ আসা শুরু হবে। বড় ফল ধারাবাহিকতার সাথে আসে; গাইডে পরের ৩০ দিনের প্ল্যানও আছে।</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA strip -->
+<section class="pad" style="padding-top: 0; padding-bottom: 50px;">
+  <div class="container">
+    <div class="cta-strip">
+      <div>
+        <h2>নিজে করার সময় নেই?</h2>
+        <p>ওয়েবসাইট, মার্কেটিং, SEO আর ভিডিও — ZOHATEC টিম পুরোটা নিয়ে নিতে পারে। প্রথম ধাপটা ফ্রি: কনসালটেশন কল।</p>
+      </div>
+      <a class="btn-phone" href="tel:+8801719550700">কল / WhatsApp: +880 1719 550 700</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div>© ২০২৭ ZOHATEC · আপনার ভিশন : আমাদের এক্সপার্টিজ</div>
+    <div><a href="https://zohatec.com">zohatec.com</a> · রাজশাহী, বাংলাদেশ</div>
+  </div>
+</footer>
+
+<script>
+/* =====================================================
+   CONFIG — এখানে তোমার সেটআপ বসাও
+   ===================================================== */
+var CONFIG = {
+  // Cloudflare Worker URL (README দেখুন)। খালি রাখলে ডেমো মোড: ফর্ম কাজ করবে,
+  // লিড শুধু লোকালভাবে দেখাবে — ডাউনলোড তবুও ঠিকঠাক চলবে।
+  LEAD_ENDPOINT: "https://guide-lead.ssbcpoint.workers.dev/guide-lead",
+
+  // PDF-এর লোকেশন (এই পেজের সাথে আপেক্ষিক)। GitHub Pages repo-তে
+  // downloads/30-day-guide.pdf নামে রাখলে বদলাতে হবে না।
+  PDF_URL: "downloads/30-day-guide.pdf",
+
+  WHATSAPP: "8801719550700"
+};
+/* ===================================================== */
+
+(function () {
+  var qs = new URLSearchParams(window.location.search);
+  var src = (qs.get("src") || "direct").slice(0, 30);
+  document.getElementById("src").value = src;
+  document.getElementById("downloadBtn").href = CONFIG.PDF_URL;
+
+  // আগে নামিয়েছে? সরাসরি সাকসেস দেখাও।
+  if (localStorage.getItem("zohatec_guide_lead")) {
+    showSuccess({ demo: false, repeat: true }, false);
+  }
+
+  var form = document.getElementById("leadForm");
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var ok = true;
+    var name = document.getElementById("name").value.trim();
+    var phoneRaw = document.getElementById("phone").value.replace(/[^\d]/g, "");
+    var phone = phoneRaw.replace(/^88/, "");
+    var business = document.getElementById("business").value || "—";
+
+    setInvalid("f-name", !(name.length >= 2));
+    if (!(name.length >= 2)) ok = false;
+    var phoneOk = /^01[3-9]\d{8}$/.test(phone);
+    setInvalid("f-phone", !phoneOk);
+    if (!phoneOk) ok = false;
+    if (!ok) return;
+
+    var btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "এক মুহূর্ত…";
+
+    submitLead({ name: name, phone: phone, business: business, src: src, page: location.href, ts: new Date().toISOString() })
+      .then(function (res) {
+        try { localStorage.setItem("zohatec_guide_lead", JSON.stringify({ name: name, phone: phone, ts: Date.now() })); } catch (e) {}
+        showSuccess(res || { ok: true }, true);
+      })
+      .catch(function () {
+        // এন্ডপয়েন্ট সমস্যা হলেও ইউজারকে গাইড দেওয়া থেকে যাক
+        showSuccess({ ok: true, saveFailed: true }, true);
+      });
+  });
+
+  function setInvalid(id, invalid) {
+    document.getElementById(id).classList.toggle("invalid", !!invalid);
+  }
+
+  function submitLead(data) {
+    if (!CONFIG.LEAD_ENDPOINT) {
+      return new Promise(function (res) { setTimeout(function () { res({ ok: true, demo: true }); }, 500); });
+    }
+    // text/plain: Apps Script ও Worker — দুটোতেই CORS preflight ছাড়া চলে
+    return fetch(CONFIG.LEAD_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(data)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json().catch(function () { return { ok: true }; });
+    });
+  }
+
+  function showSuccess(res, reset) {
+    document.getElementById("formArea").style.display = "none";
+    var s = document.getElementById("successArea");
+    s.style.display = "block";
+    if (res.saveFailed) { document.getElementById("saveWarn").style.display = "block"; }
+    var msg = encodeURIComponent(
+      "আসসালামু আলাইকুম, ৩০ দিনের অনলাইন গ্রোথ গাইড নিয়েছি।" +
+      (reset ? " আমার ব্যবসা নিয়ে একটু কথা বলতে চাই।" : " আরও জানতে চাই।")
+    );
+    document.getElementById("waBtn").href = "https://wa.me/" + CONFIG.WHATSAPP + "?text=" + msg;
+    if (reset) {
+      var card = document.getElementById("formCard");
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+})();
+</script>
+</body>
+</html>
