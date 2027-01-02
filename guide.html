@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ফ্রি গাইড: ৩০ দিনের অনলাইন গ্রোথ রোডম্যাপ — ZOHATEC</title>
 <meta name="description" content="রাজশাহীর ছোট ও মাঝারি ব্যবসার জন্য ফ্রি ৩০ দিনের অনলাইন গ্রোথ গাইড — প্রতিদিন ৩০–৬০ মিনিটের কাজ, সব টুল ফ্রি। এখনই ডাউনলোড করুন।">
+<!-- Social preview (Facebook/WhatsApp link card) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZOHATEC">
+<meta property="og:url" content="https://zohatec.com/guide.html">
+<meta property="og:title" content="ফ্রি গাইড: ৩০ দিনের অনলাইন গ্রোথ রোডম্যাপ">
+<meta property="og:description" content="ছোট ও মাঝারি ব্যবসার জন্য ধাপে ধাপে প্ল্যান — সব টুল ফ্রি, প্রতিদিন মাত্র ৩০–৬০ মিনিট। এখনই PDF ডাউনলোড করুন।">
+<meta property="og:image" content="https://zohatec.com/downloads/guide-cover.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -53,6 +61,7 @@ img, svg { max-width: 100%; height: auto; }
 .topbar-right { font-size: 13.5px; color: #b9b3cf; }
 .topbar-right a { color: #e6d9ff; text-decoration: none; font-weight: 600; }
 .topbar-right a:hover { text-decoration: underline; }
+.topbar-right .lang-link { border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 4px 14px; }
 
 /* ---------- Hero ---------- */
 .hero {
@@ -284,7 +293,7 @@ footer a { color: #e6d9ff; text-decoration: none; font-weight: 600; }
       <div class="brand-mark">Z</div>
       <div class="brand-name">ZOHATEC</div>
     </div>
-    <div class="topbar-right">ডিজিটাল এজেন্সি · রাজশাহী — <a href="https://zohatec.com">zohatec.com</a></div>
+    <div class="topbar-right"><a class="lang-link" href="/guide-en.html">English</a> <span>ডিজিটাল এজেন্সি · রাজশাহী — <a href="https://zohatec.com">zohatec.com</a></span></div>
   </div>
 </div>
 
@@ -434,7 +443,7 @@ footer a { color: #e6d9ff; text-decoration: none; font-weight: 600; }
 var CONFIG = {
   // Cloudflare Worker URL (README দেখুন)। খালি রাখলে ডেমো মোড: ফর্ম কাজ করবে,
   // লিড শুধু লোকালভাবে দেখাবে — ডাউনলোড তবুও ঠিকঠাক চলবে।
-  LEAD_ENDPOINT: "https://guide-lead.ssbcpoint.workers.dev/guide-lead",
+  LEAD_ENDPOINT: "",
 
   // PDF-এর লোকেশন (এই পেজের সাথে আপেক্ষিক)। GitHub Pages repo-তে
   // downloads/30-day-guide.pdf নামে রাখলে বদলাতে হবে না।
