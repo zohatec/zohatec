@@ -296,6 +296,10 @@ html[lang="bn"] .logo-word { letter-spacing: 1.5px; }
 .btn-ghost { color: var(--white); border: 2px solid rgba(255, 255, 255, 0.55); }
 .btn-ghost:hover { border-color: var(--white); background: rgba(255, 255, 255, 0.12); }
 
+/* Hero guide button — lead magnet: ফ্রি ৩০ দিনের গাইড (brand purple, theme-B colour) */
+.btn-guide { background: var(--purple); color: var(--white); border: 2px solid rgba(125, 42, 232, 0.55); box-shadow: 0 8px 24px rgba(125, 42, 232, 0.35); }
+.btn-guide:hover { background: #8B35F5; border-color: var(--purple-header); box-shadow: 0 12px 30px rgba(125, 42, 232, 0.5); }
+
 
 .link-arrow {
   display: inline-flex; align-items: center; gap: 8px;
